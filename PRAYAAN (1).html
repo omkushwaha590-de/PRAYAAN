@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRAYAAN — Smart Worksheet Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.1/math.min.js"></script>
+<style>
+:root {
+  --bg:#f5f2eb;--bg2:#ede9df;--card:#ffffff;--border:#d6d0c4;
+  --text:#1a1713;--text2:#5a5448;--text3:#8c8278;
+  --accent:#2d6a4f;--accent2:#40916c;--accent-light:#d8f3dc;
+  --amber:#e9c46a;--amber-dark:#c9a227;
+  --coral:#e76f51;--coral-light:#fde8e0;
+  --blue:#264653;--blue-light:#dce8ef;
+  --purple:#6d4c9a;--purple-light:#ede0ff;
+  --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 40px rgba(0,0,0,0.12);
+  --radius:14px;--radius-sm:8px;--nav-h:64px;
+}
+[data-theme="dark"]{
+  --bg:#12100e;--bg2:#1c1917;--card:#1e1c1a;--border:#2e2b28;
+  --text:#f0ece4;--text2:#a89f94;--text3:#6b6460;
+  --accent:#52b788;--accent2:#74c69d;--accent-light:#1a3d2e;
+  --amber:#f4a261;--amber-dark:#e76f51;--coral:#f4a261;--coral-light:#3d2218;
+  --blue:#a8dadc;--blue-light:#1a2c30;--purple:#b18ee8;--purple-light:#2d1f48;
+  --shadow:0 2px 16px rgba(0,0,0,0.3);--shadow-lg:0 8px 40px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;transition:background .3s,color .3s}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:6px;box-shadow:var(--shadow);transition:background .3s,border-color .3s}
+.nav-brand{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--accent);margin-right:12px;white-space:nowrap}
+.nav-brand span{color:var(--amber-dark)}
+.nav-links{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+.nav-links a{padding:5px 11px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text2);text-decoration:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.nav-links a:hover,.nav-links a.active{background:var(--accent-light);color:var(--accent)}
+.theme-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;margin-left:auto}
+.theme-btn:hover{background:var(--accent-light);border-color:var(--accent)}
+main{padding-top:var(--nav-h)}
+.section{display:none}.section.active{display:block}
+
+/* HERO */
+.hero{min-height:calc(100vh - var(--nav-h));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 20%,rgba(82,183,136,.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(233,196,106,.08) 0%,transparent 50%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-light);color:var(--accent);border:1px solid var(--accent2);border-radius:100px;padding:5px 14px;font-size:12px;font-weight:600;margin-bottom:24px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,68px);font-weight:700;line-height:1.12;margin-bottom:20px;max-width:800px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero h1 mark{background:var(--amber);color:var(--blue);padding:0 6px;border-radius:4px}
+.hero-sub{font-size:17px;color:var(--text2);max-width:560px;margin-bottom:36px;line-height:1.7}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
+.btn{padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(82,183,136,.35)}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.btn-amber{background:var(--amber);color:var(--blue)}.btn-amber:hover{background:var(--amber-dark);transform:translateY(-1px)}
+.btn-sm{padding:7px 14px;font-size:12.5px}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;justify-content:center}
+.hero-stat{text-align:center}
+.hero-stat-num{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--accent);display:block}
+.hero-stat-lbl{font-size:12px;color:var(--text3)}
+.feature-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;padding:36px 24px;max-width:1100px;margin:0 auto}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:all .2s;cursor:pointer}
+.feature-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--accent)}
+.fc-icon{font-size:26px;margin-bottom:10px;display:block}
+.fc-title{font-size:15px;font-weight:600;margin-bottom:5px}
+.fc-desc{font-size:12.5px;color:var(--text2);line-height:1.6}
+
+/* PAGE */
+.page{max-width:1100px;margin:0 auto;padding:36px 24px 80px}
+.page-header{margin-bottom:28px}
+.page-title{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;margin-bottom:6px}
+.page-sub{color:var(--text2);font-size:15px}
+.tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:7px;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text2);transition:all .15s}
+.tab:hover{color:var(--accent);border-color:var(--accent)}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:background .3s,border-color .3s}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+
+/* TOPIC CARDS */
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .2s}
+.topic-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.tc-header{padding:14px 18px;display:flex;align-items:center;gap:10px}
+.tc-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tc-name{font-weight:600;font-size:14.5px}
+.tc-count{font-size:11.5px;color:var(--text3);margin-top:1px}
+.tc-body{padding:0 18px 14px}
+.tc-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:100px;background:var(--bg2);color:var(--text2)}
+
+/* SUBTOPIC DEFINITIONS */
+.subtopic-def-section{margin-top:12px}
+.subtopic-def-item{margin-bottom:10px;border-left:3px solid var(--accent);padding:10px 14px;background:var(--bg2);border-radius:0 8px 8px 0}
+.std-name{font-weight:600;font-size:13.5px;color:var(--accent);margin-bottom:3px}
+.std-def{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:4px}
+.std-ex{font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);background:var(--bg);padding:4px 8px;border-radius:4px;display:inline-block;margin-top:2px}
+
+/* DETAIL PANEL */
+.def-panel{display:none;margin-top:18px}
+.def-panel.open{display:block}
+.def-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;margin-bottom:6px}
+.def-text{color:var(--text2);font-size:14px;line-height:1.75;margin-bottom:10px}
+.subtopics-list{display:flex;flex-direction:column;gap:7px}
+.subtopic-item{background:var(--bg2);border-radius:var(--radius-sm);padding:9px 13px;font-size:13px}
+.subtopic-item strong{color:var(--accent)}
+.mark-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-top:10px}
+.mark-type{border-radius:var(--radius-sm);padding:11px}
+.m1{background:var(--blue-light);border-left:3px solid var(--blue)}
+.m2{background:var(--accent-light);border-left:3px solid var(--accent)}
+.m3{background:var(--purple-light);border-left:3px solid var(--purple)}
+.m5{background:var(--coral-light);border-left:3px solid var(--coral)}
+.mark-type-label{font-weight:700;font-size:14px;margin-bottom:3px}
+.mark-type-desc{color:var(--text2);font-size:12px}
+
+/* GENERATOR */
+.gen-layout{display:grid;grid-template-columns:310px 1fr;gap:22px;align-items:start}
+@media(max-width:768px){.gen-layout,.calc-layout{grid-template-columns:1fr}}
+.gen-controls{position:sticky;top:calc(var(--nav-h) + 18px)}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+select,input[type="number"],input[type="text"]{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;transition:border-color .15s;outline:none}
+select:focus,input:focus{border-color:var(--accent)}
+.mark-sliders{display:flex;flex-direction:column;gap:10px}
+.slider-row{display:flex;align-items:center;gap:8px}
+.slider-label{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:5px;min-width:52px;text-align:center}
+input[type="range"]{flex:1;accent-color:var(--accent);height:4px}
+.slider-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;min-width:20px;text-align:right}
+.gen-summary{background:var(--accent-light);border:1px solid var(--accent2);border-radius:var(--radius-sm);padding:11px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:14px}
+.gen-summary strong{color:var(--accent);font-size:17px}
+.worksheet-preview{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;min-height:400px}
+.ws-header{text-align:center;margin-bottom:24px;padding-bottom:18px;border-bottom:2px solid var(--border)}
+.ws-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:3px}
+.ws-meta{font-size:12.5px;color:var(--text2)}
+.ws-section{margin-bottom:22px}
+.ws-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px;padding-bottom:5px;border-bottom:1px dashed var(--border)}
+.ws-question{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bg2);font-size:13.5px}
+.ws-qnum{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:600;color:var(--text3);min-width:26px;padding-top:1px}
+.ws-qtext{flex:1;line-height:1.65}
+.ws-answer-blank{display:inline-block;border-bottom:1.5px solid var(--border);min-width:80px;margin-left:4px}
+.ws-marks{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;align-self:flex-start;margin-top:2px}
+.ws-ans-panel{margin-top:28px;padding-top:22px;border-top:2px dashed var(--border);display:none}
+.ws-ans-panel.show{display:block}
+.ws-ans-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--accent)}
+.ws-ans-row{display:flex;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--bg2)}
+.ws-ans-num{font-weight:700;min-width:26px;color:var(--accent)}
+.ws-ans-text{color:var(--text2);flex:1}
+
+/* CALCULATOR */
+.calc-layout{display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+.calc-body{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-lg)}
+.calc-display{background:var(--bg2);padding:18px 18px 10px;text-align:right}
+.calc-history-line{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3);min-height:18px;word-break:break-all}
+.calc-expr{font-family:'DM Mono',monospace;font-size:18px;color:var(--text2);min-height:26px;word-break:break-all}
+.calc-result{font-family:'DM Mono',monospace;font-size:34px;font-weight:500;color:var(--text);word-break:break-all}
+.calc-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+.calc-btn{padding:14px 6px;border:none;background:var(--card);color:var(--text);font-family:'DM Mono',monospace;font-size:14.5px;font-weight:500;cursor:pointer;transition:background .1s;text-align:center}
+.calc-btn:hover{background:var(--bg2)}.calc-btn:active{background:var(--border)}
+.calc-btn.op{color:var(--accent)}.calc-btn.eq{background:var(--accent);color:#fff}.calc-btn.eq:hover{background:var(--accent2)}
+.calc-btn.clear{color:var(--coral);font-weight:700}.calc-btn.fn{font-size:11.5px;color:var(--purple)}
+.calc-algebra{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.algebra-input-row{display:flex;gap:8px;margin-bottom:10px}
+.algebra-input{flex:1;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg2);color:var(--text);font-family:'DM Mono',monospace;font-size:13.5px;outline:none}
+.algebra-input:focus{border-color:var(--accent)}
+.algebra-result{background:var(--bg2);border-radius:var(--radius-sm);padding:12px;font-family:'DM Mono',monospace;font-size:13.5px;min-height:48px;color:var(--accent);word-break:break-all;white-space:pre-wrap}
+.calc-hist-log{margin-top:14px;display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto}
+.calc-hist-item{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:12px;padding:5px 9px;background:var(--bg2);border-radius:5px;cursor:pointer;transition:background .1s}
+.calc-hist-item:hover{background:var(--accent-light)}
+.calc-hist-expr{color:var(--text2)}.calc-hist-res{color:var(--accent);font-weight:600}
+
+/* DEFINITIONS PAGE */
+.def-search-row{display:flex;gap:10px;margin-bottom:22px;align-items:center;flex-wrap:wrap}
+.def-search{flex:1;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;min-width:200px}
+.def-search:focus{border-color:var(--accent)}
+.def-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.def-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .2s}
+.def-card:hover{box-shadow:var(--shadow-lg)}
+.def-card-header{padding:14px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.def-card-body{padding:14px 18px}
+.def-card-def{font-size:13.5px;color:var(--text2);line-height:1.75;margin-bottom:10px}
+.def-example{font-size:12px;background:var(--bg2);border-radius:5px;padding:7px 11px;font-family:'DM Mono',monospace;color:var(--text2);border-left:3px solid var(--accent);margin-bottom:4px}
+.subject-pill{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:100px}
+.pill-eng{background:var(--blue-light);color:var(--blue)}.pill-math{background:var(--amber);color:var(--blue)}
+
+.ws-m1{background:var(--blue-light);color:var(--blue)}
+.ws-m2{background:var(--accent-light);color:var(--accent)}
+.ws-m3{background:var(--purple-light);color:var(--purple)}
+.ws-m5{background:var(--coral-light);color:var(--coral)}
+.print-header{display:none;text-align:center;padding-bottom:10px;margin-bottom:14px;border-bottom:2px solid #000}
+.print-header-brand{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;letter-spacing:2px;color:#000}
+.print-header-sub{font-size:11px;color:#555;margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .3s ease both}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+@media print{
+  nav,.gen-controls,.ws-ans-panel,.page-header,.print-hide{display:none!important}
+  .worksheet-preview{box-shadow:none!important;border:none!important;padding:0!important}
+  body,[data-theme="dark"]{background:#fff!important;color:#000!important;--text:#000;--text2:#222;--text3:#444;--border:#ccc;--bg2:#f5f5f5;--card:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-header{display:block!important}
+  .ws-title{color:#000!important;font-size:24px!important}
+  .ws-meta{color:#333!important;font-size:12px!important}
+  .ws-section-title{color:#333!important;border-bottom:1px solid #999!important}
+  .ws-qnum{color:#333!important;font-weight:700!important}
+  .ws-qtext{color:#000!important;font-size:14px!important;font-weight:400!important}
+  .ws-marks{font-size:11px!important;font-weight:700!important;color:#000!important;background:#eee!important;border:1px solid #999!important}
+  .ws-question{border-bottom:1px solid #ddd!important;padding:8px 0!important}
+  .ws-header{border-bottom:2px solid #000!important;margin-bottom:20px!important}
+  @page{
+    margin:1.2cm 1.5cm;
+    size:A4;
+  }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">PRA<span>YAAN</span></div>
+  <div class="nav-links">
+    <a onclick="showSection('home')" class="active" id="nav-home">Home</a>
+    <a onclick="showSection('subjects')" id="nav-subjects">Subjects</a>
+    <a onclick="showSection('definitions')" id="nav-definitions">Definitions</a>
+    <a onclick="showSection('generator')" id="nav-generator">Worksheet</a>
+    <a onclick="showSection('calculator')" id="nav-calculator">Calculator</a>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+</nav>
+<main>
+
+<!-- HOME -->
+<section class="section active" id="home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-badge">✦ Students · Teachers · Learners</div>
+    <h1>The <em>Smartest</em> Way to<br>Generate <mark>Worksheets</mark></h1>
+    <p class="hero-sub">PRAYAAN — Create unlimited worksheets for English Grammar and Mathematics. 1000+ questions per topic — randomised, print-ready, with answer keys.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showSection('generator')">⚡ Generate Worksheet</button>
+      <button class="btn btn-outline" onclick="showSection('subjects')">📚 Explore Subjects</button>
+      <button class="btn btn-amber" onclick="showSection('calculator')">🔢 Open Calculator</button>
+      <button class="btn btn-outline" onclick="showSection('definitions')">📖 Definitions</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-num">28</span><span class="hero-stat-lbl">Topics</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">10,000+</span><span class="hero-stat-lbl">Questions</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">4</span><span class="hero-stat-lbl">Mark Types</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">∞</span><span class="hero-stat-lbl">Worksheets</span></div>
+    </div>
+  </div>
+  <div class="feature-cards">
+    <div class="feature-card" onclick="showSection('generator')"><span class="fc-icon">📝</span><div class="fc-title">Worksheet Generator</div><div class="fc-desc">Choose subject, topic, difficulty, marks. Get a ready-to-print worksheet with answer key.</div></div>
+    <div class="feature-card" onclick="showSection('definitions')"><span class="fc-icon">📖</span><div class="fc-title">Topic Definitions</div><div class="fc-desc">Definitions + subtopic explanations with examples for all 28 topics.</div></div>
+    <div class="feature-card" onclick="showSection('calculator')"><span class="fc-icon">🧮</span><div class="fc-title">Smart Calculator</div><div class="fc-desc">Full scientific calculator + algebra solver for equations and expressions.</div></div>
+    <div class="feature-card" onclick="showSection('subjects')"><span class="fc-icon">🎓</span><div class="fc-title">Subject Explorer</div><div class="fc-desc">Deep-dive into English Grammar and Maths topics with question previews.</div></div>
+    <div class="feature-card" onclick="showSection('generator')"><span class="fc-icon">➕</span><div class="fc-title">Basic Arithmetic</div><div class="fc-desc">1-digit, 2-digit, 3-digit addition, subtraction, multiplication, division, fractions, integers and more.</div></div>
+    <div class="feature-card" onclick="showSection('generator')"><span class="fc-icon">🖨</span><div class="fc-title">Print Ready</div><div class="fc-desc">Every worksheet is formatted for A4 print with proper sections and mark allocations.</div></div>
+  </div>
+</section>
+
+<!-- SUBJECTS -->
+<section class="section" id="subjects">
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Subject Explorer</div>
+      <div class="page-sub">Click any topic card to see full subtopics, definitions, and question types.</div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchSubTab('english',this)">📘 English Grammar</div>
+      <div class="tab" onclick="switchSubTab('maths',this)">📐 Mathematics</div>
+      <div class="tab" onclick="switchSubTab('basic',this)">➕ Basic Arithmetic</div>
+    </div>
+    <div id="subject-content"></div>
+    <div class="def-panel card" id="subject-def-panel"><div id="subject-def-content"></div></div>
+  </div>
+</section>
+
+<!-- DEFINITIONS -->
+<section class="section" id="definitions">
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Topic Definitions</div>
+      <div class="page-sub">Complete definitions, subtopic explanations and examples for all 28 topics.</div>
+    </div>
+    <div class="def-search-row">
+      <input type="text" class="def-search" id="def-search" placeholder="Search topic, concept, keyword…" oninput="filterDefs()">
+      <div class="tabs" style="margin:0">
+        <div class="tab active" onclick="filterDefSubject('all',this)">All</div>
+        <div class="tab" onclick="filterDefSubject('english',this)">English</div>
+        <div class="tab" onclick="filterDefSubject('maths',this)">Maths</div>
+        <div class="tab" onclick="filterDefSubject('basic',this)">Basic</div>
+      </div>
+    </div>
+    <div class="def-grid" id="def-grid"></div>
+  </div>
+</section>
+
+<!-- GENERATOR -->
+<section class="section" id="generator">
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Worksheet</div>
+      <div class="page-sub">Configure below — questions are auto-generated. 1000+ questions per topic, never repeating.</div>
+    </div>
+    <div class="gen-layout">
+      <div class="card gen-controls">
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select id="g-subject" onchange="updateGenTopics()">
+            <option value="english">📘 English Grammar</option>
+            <option value="maths">📐 Mathematics</option>
+            <option value="basic">➕ Basic Arithmetic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Topic</label>
+          <select id="g-topic"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select id="g-diff">
+            <option value="mixed">Mixed</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class / Grade</label>
+          <select id="g-class">
+            <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+            <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+            <option>Class 7</option><option>Class 8</option><option selected>Class 9</option>
+            <option>Class 10</option><option>Class 11</option><option>Class 12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Questions by mark type</label>
+          <div class="mark-sliders">
+            <div class="slider-row">
+              <span class="slider-label" style="background:var(--blue-light);color:var(--blue)">1 mark</span>
+              <input type="range" id="sl1" min="0" max="20" value="8" oninput="syncSlider('sl1','sv1');updateGenSummary()">
+              <span class="slider-val" id="sv1">8</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label" style="background:var(--accent-light);color:var(--accent)">2 mark</span>
+              <input type="range" id="sl2" min="0" max="12" value="4" oninput="syncSlider('sl2','sv2');updateGenSummary()">
+              <span class="slider-val" id="sv2">4</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label" style="background:var(--purple-light);color:var(--purple)">3 mark</span>
+              <input type="range" id="sl3" min="0" max="8" value="2" oninput="syncSlider('sl3','sv3');updateGenSummary()">
+              <span class="slider-val" id="sv3">2</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label" style="background:var(--coral-light);color:var(--coral)">5 mark</span>
+              <input type="range" id="sl5" min="0" max="5" value="1" oninput="syncSlider('sl5','sv5');updateGenSummary()">
+              <span class="slider-val" id="sv5">1</span>
+            </div>
+          </div>
+        </div>
+        <div class="gen-summary">
+          <div>Questions: <strong id="gs-q">15</strong></div>
+          <div>Total marks: <strong id="gs-m">27</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="flex:1" onclick="generateWorksheet()">⚡ Generate</button>
+          <button class="btn btn-outline" style="flex:1" onclick="toggleAnswers()">🗝 Answers</button>
+        </div>
+        <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="printWorksheet()">🖨 Print</button>
+      </div>
+      <div class="worksheet-preview" id="ws-preview">
+        <div class="print-header">
+          <div class="print-header-brand">PRAYAAN</div>
+          <div class="print-header-sub">Knowledge · Education · Excellence</div>
+        </div>
+        <div class="ws-header">
+          <div class="ws-title" id="ws-title">PRAYAAN Worksheet</div>
+          <div class="ws-meta" id="ws-meta">Click Generate to create your worksheet</div>
+        </div>
+        <div id="ws-body"><div style="text-align:center;color:var(--text3);padding:48px 0;font-size:15px">Configure options and click <strong>⚡ Generate</strong></div></div>
+        <div class="ws-ans-panel" id="ws-ans-panel"><div class="ws-ans-title">Answer Key</div><div id="ws-ans-body"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="section" id="calculator">
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Smart Calculator</div>
+      <div class="page-sub">Scientific calculator + algebra solver. Keyboard supported.</div>
+    </div>
+    <div class="calc-layout">
+      <div>
+        <div class="calc-body">
+          <div class="calc-display">
+            <div class="calc-history-line" id="c-history"></div>
+            <div class="calc-expr" id="c-expr"></div>
+            <div class="calc-result" id="c-result">0</div>
+          </div>
+          <div class="calc-btns">
+            <button class="calc-btn clear" onclick="calcClear()">AC</button>
+            <button class="calc-btn op" onclick="calcInput('(')">(</button>
+            <button class="calc-btn op" onclick="calcInput(')')">)</button>
+            <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+            <button class="calc-btn fn" onclick="calcInput('sin(')">sin</button>
+            <button class="calc-btn fn" onclick="calcInput('cos(')">cos</button>
+            <button class="calc-btn fn" onclick="calcInput('tan(')">tan</button>
+            <button class="calc-btn op" onclick="calcInput('*')">×</button>
+            <button class="calc-btn" onclick="calcInput('7')">7</button>
+            <button class="calc-btn" onclick="calcInput('8')">8</button>
+            <button class="calc-btn" onclick="calcInput('9')">9</button>
+            <button class="calc-btn op" onclick="calcInput('-')">−</button>
+            <button class="calc-btn" onclick="calcInput('4')">4</button>
+            <button class="calc-btn" onclick="calcInput('5')">5</button>
+            <button class="calc-btn" onclick="calcInput('6')">6</button>
+            <button class="calc-btn op" onclick="calcInput('+')">+</button>
+            <button class="calc-btn" onclick="calcInput('1')">1</button>
+            <button class="calc-btn" onclick="calcInput('2')">2</button>
+            <button class="calc-btn" onclick="calcInput('3')">3</button>
+            <button class="calc-btn fn" onclick="calcInput('^')">xⁿ</button>
+            <button class="calc-btn fn" onclick="calcInput('sqrt(')">√</button>
+            <button class="calc-btn" onclick="calcInput('0')">0</button>
+            <button class="calc-btn" onclick="calcInput('.')">.</button>
+            <button class="calc-btn eq" onclick="calcEval()">=</button>
+            <button class="calc-btn fn" onclick="calcInput('pi')">π</button>
+            <button class="calc-btn fn" onclick="calcInput('e')">e</button>
+            <button class="calc-btn fn" onclick="calcInput('log(')">log</button>
+            <button class="calc-btn clear" onclick="calcBackspace()">⌫</button>
+            <button class="calc-btn fn" onclick="calcInput('abs(')">|x|</button>
+            <button class="calc-btn fn" onclick="calcInput('floor(')">⌊x⌋</button>
+            <button class="calc-btn fn" onclick="calcInput('%')">%</button>
+            <button class="calc-btn fn" onclick="calcInput('!')">n!</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:9px">Calculation history</div>
+          <div class="calc-hist-log" id="calc-hist-log"><div style="font-size:12.5px;color:var(--text3);text-align:center;padding:10px">No calculations yet.</div></div>
+          <button class="btn btn-outline btn-sm" style="width:100%;margin-top:9px" onclick="clearCalcHistory()">Clear history</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="calc-algebra">
+          <div style="font-weight:600;font-size:16px;margin-bottom:4px">Algebra Solver</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:13px">Solve equations, simplify expressions, expand identities.</div>
+          <div class="form-group">
+            <label class="form-label">Expression / Equation</label>
+            <div class="algebra-input-row">
+              <input type="text" class="algebra-input" id="alg-input" placeholder="e.g.  2x + 3 = 7   or   x^2 - 5x + 6" onkeydown="if(event.key==='Enter')solveAlgebra()">
+              <button class="btn btn-primary" onclick="solveAlgebra()">Solve</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text3);margin-bottom:8px">Result:</div>
+          <div class="algebra-result" id="alg-result">Enter an expression and click Solve.</div>
+          <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="setAlg('2*x + 3 = 7')">2x+3=7</button>
+            <button class="btn btn-outline btn-sm" onclick="setAlg('x^2 - 5*x + 6')">x²−5x+6</button>
+            <button class="btn btn-outline btn-sm" onclick="setAlg('(a+b)^2')">expand (a+b)²</button>
+            <button class="btn btn-outline btn-sm" onclick="setAlg('3/4 + 5/6')">3/4+5/6</button>
+          </div>
+        </div>
+        <div class="calc-algebra">
+          <div style="font-weight:600;font-size:16px;margin-bottom:11px">Trig values table</div>
+          <div style="overflow-x:auto">
+          <table style="width:100%;font-size:12.5px;border-collapse:collapse;font-family:'DM Mono',monospace">
+            <tr style="background:var(--bg2)"><td style="padding:7px 10px;font-weight:700">∠</td><td style="padding:7px 10px">0°</td><td style="padding:7px 10px">30°</td><td style="padding:7px 10px">45°</td><td style="padding:7px 10px">60°</td><td style="padding:7px 10px">90°</td></tr>
+            <tr><td style="padding:7px 10px;font-weight:700;background:var(--bg2)">sin</td><td style="padding:7px 10px">0</td><td style="padding:7px 10px">1/2</td><td style="padding:7px 10px">1/√2</td><td style="padding:7px 10px">√3/2</td><td style="padding:7px 10px">1</td></tr>
+            <tr><td style="padding:7px 10px;font-weight:700;background:var(--bg2)">cos</td><td style="padding:7px 10px">1</td><td style="padding:7px 10px">√3/2</td><td style="padding:7px 10px">1/√2</td><td style="padding:7px 10px">1/2</td><td style="padding:7px 10px">0</td></tr>
+            <tr><td style="padding:7px 10px;font-weight:700;background:var(--bg2)">tan</td><td style="padding:7px 10px">0</td><td style="padding:7px 10px">1/√3</td><td style="padding:7px 10px">1</td><td style="padding:7px 10px">√3</td><td style="padding:7px 10px">∞</td></tr>
+          </table>
+          </div>
+        </div>
+        <div class="calc-algebra">
+          <div style="font-weight:600;font-size:16px;margin-bottom:11px">Key formulas</div>
+          <div id="formula-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+// ═══════════════════════════════════════
+// QUESTION GENERATORS (auto — infinite)
+// ═══════════════════════════════════════
+const QG = {
+  // 1-digit operations
+  add1d:(n)=>Array.from({length:n},()=>{const a=ri(1,9),b=ri(1,9);return{q:`${a} + ${b} = ___`,a:`${a+b}`}}),
+  sub1d:(n)=>Array.from({length:n},()=>{const a=ri(2,9),b=ri(1,a);return{q:`${a} − ${b} = ___`,a:`${a-b}`}}),
+  mul1d:(n)=>Array.from({length:n},()=>{const a=ri(1,9),b=ri(1,9);return{q:`${a} × ${b} = ___`,a:`${a*b}`}}),
+  div1d:(n)=>Array.from({length:n},()=>{const b=ri(1,9),q=ri(1,9);return{q:`${b*q} ÷ ${b} = ___`,a:`${q}`}}),
+  // 2-digit operations
+  add2d:(n)=>Array.from({length:n},()=>{const a=ri(10,99),b=ri(10,99);return{q:`${a} + ${b} = ___`,a:`${a+b}`}}),
+  sub2d:(n)=>Array.from({length:n},()=>{const a=ri(20,99),b=ri(10,a);return{q:`${a} − ${b} = ___`,a:`${a-b}`}}),
+  mul2d:(n)=>Array.from({length:n},()=>{const a=ri(10,19),b=ri(2,9);return{q:`${a} × ${b} = ___`,a:`${a*b}`}}),
+  div2d:(n)=>Array.from({length:n},()=>{const b=ri(2,9),q=ri(10,19);return{q:`${b*q} ÷ ${b} = ___`,a:`${q}`}}),
+  // 3-digit operations
+  add3d:(n)=>Array.from({length:n},()=>{const a=ri(100,999),b=ri(100,999);return{q:`${a} + ${b} = ___`,a:`${a+b}`}}),
+  sub3d:(n)=>Array.from({length:n},()=>{const a=ri(200,999),b=ri(100,a);return{q:`${a} − ${b} = ___`,a:`${a-b}`}}),
+  mul3d:(n)=>Array.from({length:n},()=>{const a=ri(100,199),b=ri(2,9);return{q:`${a} × ${b} = ___`,a:`${a*b}`}}),
+  div3d:(n)=>Array.from({length:n},()=>{const b=ri(2,9),q=ri(100,150);return{q:`${b*q} ÷ ${b} = ___`,a:`${q}`}}),
+  // Mixed word problems
+  word_add:(n)=>Array.from({length:n},()=>{const a=ri(10,200),b=ri(10,200);const subj=['apples','books','marbles','pencils','students','rupees','flowers','chocolates'][ri(0,7)];return{q:`There are ${a} ${subj} in one box and ${b} ${subj} in another. How many ${subj} in total?`,a:`${a+b} ${subj}`}}),
+  word_sub:(n)=>Array.from({length:n},()=>{const a=ri(50,500),b=ri(10,a-5);const subj=['apples','books','rupees','students','marbles','sweets'][ri(0,5)];return{q:`Ravi had ${a} ${subj}. He gave away ${b} ${subj}. How many are left?`,a:`${a-b} ${subj}`}}),
+  word_mul:(n)=>Array.from({length:n},()=>{const a=ri(2,12),b=ri(2,15);const subj=['pens','oranges','books','chairs','chocolates','stamps'][ri(0,5)];return{q:`There are ${a} boxes with ${b} ${subj} each. Total ${subj}?`,a:`${a*b} ${subj}`}}),
+  word_div:(n)=>Array.from({length:n},()=>{const b=ri(2,10),q=ri(3,20);const subj=['students','children','groups','teams'][ri(0,3)];return{q:`${b*q} ${subj} are divided equally into ${b} groups. Each group has?`,a:`${q} ${subj}`}}),
+  // Fractions
+  fractions:(n)=>Array.from({length:n},()=>{
+    const type=ri(1,5);
+    if(type===1){const d=ri(2,9),a=ri(1,d-1),b=ri(1,d-1);const s=a+b;return{q:`${a}/${d} + ${b}/${d} = ___`,a:s>=d?`${s-d}${s===d?'':'/'+d} (simplify: ${gcd(s,d)>1?s/gcd(s,d)+'/'+ d/gcd(s,d):s+'/'+d})`:`${s}/${d}`}}
+    if(type===2){const d=ri(2,9),a=ri(2,d),b=ri(1,a-1);return{q:`${a}/${d} − ${b}/${d} = ___`,a:`${(a-b)}/${d}`}}
+    if(type===3){const d=ri(2,9),a=ri(1,d-1),b=ri(2,8);return{q:`${a}/${d} × ${b} = ___`,a:`${a*b}/${d} = ${a*b/d%1===0?a*b/d:a*b+'/'+d}`}}
+    if(type===4){const n1=ri(1,5),n2=ri(2,9);return{q:`Which is greater: ${n1}/${n1+2} or ${n2-1}/${n2}?`,a:`${n2-1}/${n2} (compare by cross multiplication)`}}
+    const w=ri(1,5),n1=ri(1,8),d1=ri(2,9);return{q:`Convert ${w} ${n1}/${d1} to improper fraction.`,a:`${w*d1+n1}/${d1}`};
+  }),
+  // Integers
+  integers:(n)=>Array.from({length:n},()=>{
+    const type=ri(1,4);
+    if(type===1){const a=ri(-20,20),b=ri(-20,20);return{q:`(${a}) + (${b}) = ___`,a:`${a+b}`}}
+    if(type===2){const a=ri(-20,20),b=ri(-20,20);return{q:`(${a}) − (${b}) = ___`,a:`${a-b}`}}
+    if(type===3){const a=ri(-10,10),b=ri(-10,10);return{q:`(${a}) × (${b}) = ___`,a:`${a*b}`}}
+    const a=ri(-50,50),b=[-2,-3,-4,-5,-6,2,3,4,5,6][ri(0,9)];if(a%b!==0){const c=a-a%b;return{q:`(${c}) ÷ (${b}) = ___`,a:`${c/b}`}}
+    return{q:`(${a}) ÷ (${b}) = ___`,a:`${Math.round(a/b)*b===a?a/b:'not exact, approx '+Math.round(a/b)}`};
+  }),
+  // Decimals
+  decimals:(n)=>Array.from({length:n},()=>{
+    const type=ri(1,4);
+    const r1d=()=>Math.round(ri(1,99)*10)/10;
+    const r2d=()=>Math.round(ri(1,999)*100)/100;
+    if(type===1){const a=r1d(),b=r1d();return{q:`${a} + ${b} = ___`,a:`${Math.round((a+b)*100)/100}`}}
+    if(type===2){const a=r2d(),b=r2d();const s=Math.round((a+b)*100)/100;return{q:`${s} − ${Math.min(a,b)} = ___`,a:`${Math.round((s-Math.min(a,b))*100)/100}`}}
+    if(type===3){const a=ri(1,9),b=r1d();return{q:`${a} × ${b} = ___`,a:`${Math.round(a*b*100)/100}`}}
+    const a=r1d(),b=ri(2,5);return{q:`${Math.round(a*b*10)/10} ÷ ${b} = ___`,a:`${a}`};
+  }),
+  // Percentages basic
+  percentages:(n)=>Array.from({length:n},()=>{
+    const type=ri(1,4);
+    if(type===1){const p=ri(1,9)*10,n2=ri(1,20)*10;return{q:`${p}% of ${n2} = ___`,a:`${p*n2/100}`}}
+    if(type===2){const p=ri(5,50),total=ri(2,20)*10;return{q:`${p}% of ${total} = ___`,a:`${p*total/100}`}}
+    if(type===3){const part=ri(1,9)*10,total=ri(part+10,100);return{q:`What percent is ${part} of ${total}?`,a:`${Math.round(part/total*100)}%`}}
+    const orig=ri(10,100)*2,inc=ri(1,5)*10;return{q:`Increase ${orig} by ${inc}%. New value?`,a:`${orig+orig*inc/100}`};
+  }),
+  // Multiplication tables
+  tables:(n)=>Array.from({length:n},()=>{const t=ri(2,15),m=ri(1,20);return{q:`${t} × ${m} = ___`,a:`${t*m}`}}),
+  // Place value
+  placevalue:(n)=>Array.from({length:n},()=>{
+    const num=ri(1000,999999);
+    const digits=['ones','tens','hundreds','thousands','ten-thousands','lakh'];
+    const pos=ri(0,5);const div=[1,10,100,1000,10000,100000][pos];
+    return{q:`What is the ${digits[pos]} digit in ${num.toLocaleString('en-IN')}?`,a:`${Math.floor(num/div)%10}`};
+  }),
+  // LCM HCF basic
+  lcmhcf:(n)=>Array.from({length:n},()=>{
+    const a=ri(2,20),b=ri(2,20);
+    const g=gcd(a,b),l=a*b/g;
+    const type=ri(0,1);
+    return type===0?{q:`HCF of ${a} and ${b} = ?`,a:`${g}`}:{q:`LCM of ${a} and ${b} = ?`,a:`${l}`};
+  }),
+  // Roman numerals
+  roman:(n)=>Array.from({length:n},()=>{
+    const nums={1:'I',4:'IV',5:'V',9:'IX',10:'X',14:'XIV',15:'XV',19:'XIX',20:'XX',30:'XXX',40:'XL',50:'L',60:'LX',70:'LXX',80:'LXXX',90:'XC',100:'C'};
+    const vals=Object.keys(nums);
+    const val=parseInt(vals[ri(0,vals.length-1)]);
+    return ri(0,1)===0?{q:`Write ${val} in Roman numerals.`,a:nums[val]}:{q:`Convert ${nums[val]} to Hindu-Arabic.`,a:`${val}`};
+  }),
+};
+
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function gcd(a,b){return b===0?Math.abs(a):gcd(b,a%b);}
+
+// ═══════════════════════════════════════
+// TOPIC DATA
+// ═══════════════════════════════════════
+const TOPICS = {
+  english: [
+    {id:'pos',name:'Parts of Speech',icon:'🔤',color:'#264653',bg:'#dce8ef',
+     subtopics:[
+       {name:'Noun',def:'A noun is a word that names a person, place, thing, animal, or idea.',ex:'Ram, Delhi, book, dog, happiness — are nouns. Types: Common (dog, city), Proper (Delhi, Ram), Abstract (love, courage), Collective (flock, army), Material (gold, water).'},
+       {name:'Pronoun',def:'A pronoun replaces a noun to avoid repetition.',ex:'"Ram went to school. He studied hard." — "He" replaces "Ram". Types: Personal (I, you, he), Reflexive (myself, yourself), Relative (who, which, that).'},
+       {name:'Verb',def:'A verb expresses an action, event, or state of being.',ex:'"She runs fast." (action verb). "He is happy." (linking verb). "They have eaten." (have = helping verb). Types: Action, Linking, Auxiliary/Helping, Transitive, Intransitive.'},
+       {name:'Adjective',def:'An adjective describes or modifies a noun or pronoun.',ex:'"A beautiful flower." Degrees: Positive (tall), Comparative (taller), Superlative (tallest). Types: Descriptive, Numeral (three), Demonstrative (this, that), Possessive (my, his).'},
+       {name:'Adverb',def:'An adverb modifies a verb, adjective, or another adverb — telling how, when, where, or how much.',ex:'"She speaks slowly." (manner) "He came yesterday." (time) "They live here." (place). Types: Manner, Time, Place, Degree, Frequency.'},
+       {name:'Preposition',def:'A preposition shows the relationship of a noun/pronoun to another word in the sentence.',ex:'"The book is on the table." "She went to the market." Common prepositions: in, on, at, for, with, by, of, to, from, under, above, beside.'},
+       {name:'Conjunction',def:'A conjunction joins words, phrases, or clauses together.',ex:'"She sings and dances." (Coordinating: and, but, or, nor, for, yet, so). "She left because it was late." (Subordinating: because, although, if, since, when).'},
+       {name:'Interjection',def:'An interjection expresses a sudden feeling or emotion — it is not grammatically connected to the sentence.',ex:'"Oh! I forgot my wallet." "Hurray! We won the match." "Alas! He is no more." Common: Oh, Ah, Wow, Ouch, Hurray, Alas, Hey.'},
+     ],
+     definition:'Parts of Speech classify every word by its function in a sentence. All 8 classes work together to build grammatically correct and meaningful sentences.',
+     example:['Noun: "The dog barked."','Verb: "She runs every day."','Adjective: "A beautiful garden."'],
+     marks:{1:'MCQ — identify part of speech',2:'Identify & classify multiple words',3:'Passage-based classification',5:'Composition using each part'}},
+
+    {id:'tenses',name:'Tenses',icon:'⏱',color:'#2d6a4f',bg:'#d8f3dc',
+     subtopics:[
+       {name:'Simple Tenses',def:'Simple tenses express actions as plain facts — no indication of duration or completion.',ex:'Present: "She writes." Past: "She wrote." Future: "She will write." Used for habits, facts, schedules, and historical events.'},
+       {name:'Continuous Tenses',def:'Continuous (Progressive) tenses show an action in progress at a particular time.',ex:'Present Continuous: "She is writing." Past Continuous: "She was writing when I called." Future Continuous: "She will be writing at 5 PM."'},
+       {name:'Perfect Tenses',def:'Perfect tenses indicate an action completed before another time or action.',ex:'Present Perfect: "She has written the letter." (just completed). Past Perfect: "She had written before he arrived." Future Perfect: "She will have written by noon."'},
+       {name:'Perfect Continuous Tenses',def:'Perfect Continuous tenses show an action that started in the past and has been ongoing for a duration.',ex:'Present Perfect Continuous: "She has been writing for two hours." Past Perfect Continuous: "She had been writing since morning when he arrived."'},
+     ],
+     definition:'Tenses indicate WHEN an action happens (past, present, future) and HOW it happens (simple, continuous, perfect, perfect continuous). There are 12 tenses in total.',
+     example:['Simple Present: "She writes letters."','Present Perfect: "She has written the letter."','Past Continuous: "She was writing when I came."'],
+     marks:{1:'Fill in blank with correct tense',2:'Tense conversion',3:'Rewrite passage in given tense',5:'Story using 5 different tenses'}},
+
+    {id:'voice',name:'Voice & Narration',icon:'🗣',color:'#534ab7',bg:'#ede0ff',
+     subtopics:[
+       {name:'Active Voice',def:'In Active Voice, the subject performs the action. The structure is: Subject + Verb + Object.',ex:'"The teacher corrects the papers." — The teacher (subject) performs the action of correcting.'},
+       {name:'Passive Voice',def:'In Passive Voice, the subject receives the action. Structure: Object + be + Past Participle + by + Subject.',ex:'"The papers are corrected by the teacher." The papers (original object) become the subject.'},
+       {name:'Direct Speech',def:'Direct Speech quotes the exact words of the speaker, placed within quotation marks.',ex:'He said, "I am very happy today." — the exact words are in quotes. Reporting verb + comma + quote in inverted commas.'},
+       {name:'Indirect Speech',def:'Indirect Speech (Reported Speech) conveys the meaning of what was said without using the exact words. Tense, pronouns, and time expressions change.',ex:'He said that he was very happy that day. (tense shifts back, "today" → "that day", "I" → "he")'},
+       {name:'Reporting Verbs',def:'Reporting verbs introduce indirect speech and change based on the type of sentence (statement, question, command, request).',ex:'Statement → said/told | Question → asked/enquired | Command → ordered/instructed | Request → requested/begged | Exclamation → exclaimed'},
+     ],
+     definition:'Voice tells whether the subject does (Active) or receives (Passive) the action. Narration concerns how we report speech — directly (exact words) or indirectly (reported form).',
+     example:['Active→Passive: "She wrote a letter." → "A letter was written by her."','Direct→Indirect: He said, "I am tired." → He said that he was tired.'],
+     marks:{1:'Identify Active/Passive or Direct/Indirect',2:'Transform single sentence',3:'Convert short dialogue to Indirect',5:'Full passage voice/narration conversion'}},
+
+    {id:'sentence',name:'Sentence Structure',icon:'📐',color:'#6d4c9a',bg:'#ede0ff',
+     subtopics:[
+       {name:'Simple Sentence',def:'A Simple Sentence has one independent (main) clause with a subject and a verb. It expresses one complete thought.',ex:'"She sings beautifully." — one subject (She), one verb (sings), one complete idea.'},
+       {name:'Compound Sentence',def:'A Compound Sentence contains two or more independent clauses joined by a coordinating conjunction (FANBOYS: For, And, Nor, But, Or, Yet, So) or a semicolon.',ex:'"She sings and he dances." Two independent ideas joined by "and".'},
+       {name:'Complex Sentence',def:'A Complex Sentence has one independent clause and one or more dependent (subordinate) clauses, joined by a subordinating conjunction.',ex:'"Although it was raining, they played cricket." — "Although it was raining" is dependent; "they played cricket" is independent.'},
+       {name:'Compound-Complex Sentence',def:'A Compound-Complex Sentence has at least two independent clauses and at least one dependent clause.',ex:'"She came early because she wanted a seat, and she got the best one." — Two main clauses + one subordinate clause.'},
+       {name:'Clauses',def:'A clause is a group of words with a subject and a verb. Main (independent) clauses make complete sense alone. Subordinate (dependent) clauses do not.',ex:'Main clause: "She left." | Subordinate: "because it was late" | Relative: "who won the prize" | Noun clause: "what she said"'},
+     ],
+     definition:'Sentence structure deals with how words, phrases, and clauses are arranged. Understanding it allows you to write with variety, precision, and sophistication.',
+     example:['Simple: "She sings."','Compound: "She sings but he dances."','Complex: "She sings when she is happy."'],
+     marks:{1:'Classify sentence type',2:'Combine sentences / identify clause',3:'Rewrite 5 simple → 2 compound-complex',5:'Paragraph using all four types'}},
+
+    {id:'comp',name:'Comprehension',icon:'📖',color:'#e76f51',bg:'#fde8e0',
+     subtopics:[
+       {name:'Factual Comprehension',def:'Factual questions ask about information that is directly and explicitly stated in the passage. The answer can be found word-for-word.',ex:'Q: "When did the train arrive?" A: Found directly in the text — "The train arrived at 8 AM."'},
+       {name:'Inferential Comprehension',def:'Inferential questions require the reader to "read between the lines" — drawing conclusions not directly stated but implied by the text.',ex:'If the text says "She packed her bag and looked at the clock nervously," you can infer she was worried about being late.'},
+       {name:'Vocabulary in Context',def:'This tests understanding of words and phrases as used in the passage — their meaning in that particular context, not just the dictionary definition.',ex:'"The word \'elated\' in line 5 most closely means ___." Answer: extremely happy (from context).'},
+       {name:'Summary Writing',def:'Summary writing tests the ability to identify the main ideas of a passage and express them concisely in one\'s own words.',ex:'Read a 300-word passage → write a 80–100 word summary capturing only the key points, without copying phrases.'},
+     ],
+     definition:'Reading Comprehension tests a student\'s ability to read, understand, and interpret a passage — testing both literal and inferential understanding.',
+     example:['Factual: "Where did the event take place?" (answer in text)','Inferential: "Why do you think the author uses this comparison?" (requires reasoning)'],
+     marks:{1:'True/False / one-word / find the word',2:'Short 2–3 sentence answer',3:'Detailed answer with evidence',5:'Summary in own words (100 words)'}},
+
+    {id:'writing',name:'Writing Skills',icon:'✍',color:'#0f6e56',bg:'#d8f3dc',
+     subtopics:[
+       {name:'Formal Letter',def:'A formal letter is written to officials, editors, or organisations. It follows a strict format: sender\'s address, date, receiver\'s address, salutation, subject, body, complimentary close, signature.',ex:'"Respected Sir/Madam" (salutation) | "Yours faithfully/sincerely" (close) | Types: complaint, inquiry, application, order.'},
+       {name:'Informal Letter',def:'An informal letter is written to friends, family, or relatives. The tone is friendly and casual. Less strict format — sender\'s address, date, greeting, body, closing, signature.',ex:'"Dear Priya" (greeting) | "With love/Your friend" (close) | Used for: invitations, sharing news, congratulations.'},
+       {name:'Essay Writing',def:'An essay is a piece of writing on a specific topic. It has an introduction, body (2–3 paragraphs), and conclusion. Types: Descriptive, Narrative, Argumentative, Expository.',ex:'Descriptive: "My Favourite Season" | Argumentative: "Should Mobile Phones be Allowed in Schools?" | 150–250 words typical.'},
+       {name:'Notice & Advertisement',def:'A Notice is an official announcement for a specific audience — posted on boards. Format: Organisation name → NOTICE → Date → Title → Body → Signature. 60–80 words.',ex:'"NOTICE: All students are informed that…" | Advertisement: designed to attract attention, uses short punchy language.'},
+       {name:'Report Writing',def:'A report presents facts, findings, and recommendations in an organised way. Format: Heading → Date → By (name) → Introduction → Findings → Conclusion. Formal language, third person.',ex:'"A Report on the Annual Science Exhibition held on…"'},
+       {name:'Story Writing',def:'Story writing involves creating a narrative using given hints, title, or opening line. Must have: introduction, rising action, climax, resolution. Use vivid language and dialogue.',ex:'Hints: "dark night / strange sound / brave child / reward" → weave these into a coherent story with a beginning, middle, and end.'},
+     ],
+     definition:'Writing Skills involve producing clear, well-structured, purposeful pieces of writing in specific formats for specific audiences.',
+     example:['Formal letter follows strict format','Notice = heading + date + body + sign','Essay = introduction + body + conclusion'],
+     marks:{3:'Short format writing (Notice, Email, Message) — 60–80 words',5:'Letter / Essay / Report / Story — 150–200 words'}},
+
+    {id:'vocab',name:'Vocabulary',icon:'📚',color:'#3b6d11',bg:'#eaf3de',
+     subtopics:[
+       {name:'Synonyms & Antonyms',def:'A synonym is a word with the same or similar meaning as another. An antonym is a word with the opposite meaning.',ex:'Synonym: Happy → Joyful, Elated, Cheerful | Antonym: Happy → Sad, Miserable, Gloomy. Knowing multiple synonyms lets you write with variety.'},
+       {name:'One-Word Substitution',def:'One-Word Substitution replaces a descriptive phrase with a single word that captures the same meaning precisely.',ex:'"One who cannot be corrected" = Incorrigible | "One who knows everything" = Omniscient | "One who eats no meat" = Vegetarian | "Fear of water" = Hydrophobia'},
+       {name:'Idioms & Phrases',def:'An idiom is a fixed expression whose meaning cannot be understood from the literal meanings of the individual words.',ex:'"Bite the bullet" = endure something painful bravely | "Kick the bucket" = to die | "Burning the midnight oil" = working late at night | "A blessing in disguise" = something good that seemed bad at first'},
+       {name:'Word Formation',def:'Word Formation involves creating new words using prefixes (added before), suffixes (added after), or root words. Understanding roots helps decode unfamiliar words.',ex:'Prefix: un+happy = unhappy | Suffix: care+ful = careful, care+less = careless | Root: "dict" (say) → dictate, predict, contradict, verdict'},
+       {name:'Homophones & Confusables',def:'Homophones are words that sound the same but have different spellings and meanings. Confusables are words that are easily mixed up due to similar spelling or meaning.',ex:'Homophones: there/their/they\'re | to/too/two | its/it\'s | Confusables: affect/effect | accept/except | principal/principle | lay/lie'},
+     ],
+     definition:'Vocabulary is the total set of words a person knows and uses. A rich vocabulary enables precise, varied communication and is tested through synonyms, antonyms, idioms, and word usage.',
+     example:['Synonym: Benevolent = Kind, Generous','Antonym: Ancient = Modern, Contemporary','Idiom: "Cost an arm and a leg" = very expensive'],
+     marks:{1:'MCQ synonym/antonym / one-word substitution',2:'Use idiom in sentence / word formation',3:'Vocabulary passage exercise',5:'Essay using given vocabulary list'}},
+
+    {id:'editing',name:'Editing & Error Correction',icon:'✏',color:'#854f0b',bg:'#faeeda',
+     subtopics:[
+       {name:'Error Spotting',def:'Error Spotting involves reading a sentence and identifying the grammatical, spelling, or punctuation mistake, then correcting it.',ex:'"She don\'t likes mangoes." — Error: "don\'t likes" → Correction: "doesn\'t like". Common errors: subject-verb agreement, wrong tense, wrong preposition.'},
+       {name:'Gap Filling',def:'Gap Filling exercises test knowledge of articles (a/an/the), prepositions (in/on/at), conjunctions (and/but/because), and auxiliary verbs.',ex:'"She arrived _____ time." → "on" time | "He is interested _____ music." → "in" music | "I waited _____ two hours." → "for" two hours'},
+       {name:'Sentence Rearrangement',def:'Rearrangement exercises give jumbled words or sentences that must be reordered to form grammatically correct and meaningful text.',ex:'Jumbled: "she / market / went / to / the" → Correct: "She went to the market." | Topic sentence must come first, supporting sentences follow logical order.'},
+       {name:'Passage Editing',def:'Passage Editing presents a paragraph with multiple errors (grammar, spelling, punctuation, word choice) that must all be identified and corrected.',ex:'A passage with 5–10 errors of mixed types — the student reads carefully, finds each error, and writes the corrected version.'},
+       {name:'Omission',def:'Omission exercises show a passage where one word has been omitted from each line. Students must identify where the word is missing and supply the correct word.',ex:'"She went ^ school." — missing word: "to". The "^" or "/" symbol indicates where the missing word belongs.'},
+     ],
+     definition:'Editing tests a student\'s precision in language — spotting errors in grammar, spelling, and punctuation, and correcting them to produce clean, accurate writing.',
+     example:['"He is more taller." → Error: "more taller" → "taller"','Fill: "She is fond ___ singing." → "of"'],
+     marks:{1:'Spot/correct one error or fill one gap',2:'Rearrange jumbled words / find 2 errors',3:'Edit passage with 4–5 errors',5:'Full editing of paragraph with 8–10 mixed errors'}},
+  ],
+
+  maths: [
+    {id:'number',name:'Number System',icon:'🔢',color:'#185fa5',bg:'#e6f1fb',
+     subtopics:[
+       {name:'Natural & Whole Numbers',def:'Natural Numbers are counting numbers starting from 1: {1, 2, 3, 4, …}. Whole Numbers include 0 and all natural numbers: {0, 1, 2, 3, …}.',ex:'Natural: 1, 2, 3… | Whole: 0, 1, 2, 3… | Note: 0 is a whole number but NOT a natural number.'},
+       {name:'Integers',def:'Integers include all whole numbers and their negatives: {…, −3, −2, −1, 0, 1, 2, 3, …}. Positive integers are natural numbers; negative integers are their opposites.',ex:'−5, −1, 0, 7, 100 are all integers. Integers on a number line extend infinitely in both directions.'},
+       {name:'Rational Numbers',def:'A Rational Number can be expressed as p/q where p and q are integers and q ≠ 0. Their decimal expansion is either terminating or non-terminating recurring.',ex:'3/4 = 0.75 (terminating) | 1/3 = 0.333… (recurring) | All integers are rational numbers (e.g. 5 = 5/1).'},
+       {name:'Irrational Numbers',def:'Irrational Numbers cannot be expressed as p/q. Their decimal expansion is non-terminating and non-recurring.',ex:'√2 = 1.41421356… | π = 3.14159265… | √3, √5, ∛2 are irrational. Note: √4 = 2 is rational!'},
+       {name:'LCM & HCF',def:'LCM (Least Common Multiple) is the smallest number divisible by all given numbers. HCF (Highest Common Factor) is the greatest number that divides all given numbers.',ex:'LCM(4,6) = 12 | HCF(4,6) = 2 | Relationship: LCM × HCF = Product of two numbers (for two numbers only).'},
+       {name:'Prime Factorisation',def:'Prime Factorisation expresses a number as a product of its prime factors. The Fundamental Theorem of Arithmetic states every number has a unique prime factorisation.',ex:'36 = 2² × 3² | 60 = 2² × 3 × 5 | Use factor trees or repeated division method.'},
+     ],
+     definition:'The Number System classifies all numbers and forms the foundation of mathematics — from counting to calculus.',
+     example:['Rational: 3/4=0.75','Irrational: √2=1.414…','HCF(12,18)=6 | LCM(12,18)=36'],
+     marks:{1:'Identify number type / direct LCM/HCF',2:'Express as fraction / prime factorisation',3:'Prove irrationality / rationalise denominator',5:'Multi-step number theory problem'}},
+
+    {id:'algebra',name:'Algebra',icon:'🔣',color:'#2d6a4f',bg:'#d8f3dc',
+     subtopics:[
+       {name:'Polynomials',def:'A Polynomial is an expression with variables and coefficients using only addition, subtraction, multiplication, and non-negative integer exponents. Degree = highest power of variable.',ex:'Monomial: 3x | Binomial: x²+5 | Trinomial: x²+3x+2 | Degree of 4x³−2x+1 is 3.'},
+       {name:'Algebraic Identities',def:'Algebraic Identities are equations true for all values of variables. The 8 standard identities are used to expand, factorise, and simplify expressions.',ex:'(a+b)²=a²+2ab+b² | (a−b)²=a²−2ab+b² | a²−b²=(a+b)(a−b) | (a+b+c)²=a²+b²+c²+2ab+2bc+2ca'},
+       {name:'Linear Equations',def:'A Linear Equation has degree 1. In one variable: ax+b=0 (one solution). In two variables: ax+by+c=0 (a line — infinite solutions).',ex:'2x+3=7 → x=2 | Pair: 2x+y=5 and x−y=1 → x=2, y=1 (solve by substitution or elimination).'},
+       {name:'Quadratic Equations',def:'A Quadratic Equation has degree 2: ax²+bx+c=0. Methods to solve: factorisation, completing the square, quadratic formula. Discriminant D=b²−4ac determines nature of roots.',ex:'D>0: two real distinct roots | D=0: two equal roots | D<0: no real roots | Formula: x=(−b±√D)/2a'},
+       {name:'Arithmetic Progressions',def:'An AP is a sequence where the difference between consecutive terms is constant (common difference d). nth term = a+(n−1)d. Sum of n terms = n/2[2a+(n−1)d].',ex:'AP: 2, 5, 8, 11… (a=2, d=3) | 10th term = 2+9×3 = 29 | Sum of first 10 terms = 10/2×[4+9×3] = 5×31 = 155'},
+     ],
+     definition:'Algebra uses symbols to represent numbers and relationships, enabling generalisation and solving of equations, inequalities, and patterns.',
+     example:['Identity: (a+b)²=a²+2ab+b²','Quadratic formula: x=(−b±√D)/2a','AP nth term: a+(n−1)d'],
+     marks:{1:'State identity / find degree',2:'Factorise / solve linear equation',3:'Quadratic formula / AP problem',5:'Word problem modelled as equations'}},
+
+    {id:'geometry',name:'Geometry',icon:'📐',color:'#534ab7',bg:'#ede0ff',
+     subtopics:[
+       {name:'Lines & Angles',def:'A line extends infinitely in both directions. A line segment has two endpoints. Angles are formed when two rays meet at a point (vertex). Key angle pairs: complementary (sum=90°), supplementary (sum=180°), vertically opposite (equal).',ex:'Parallel lines cut by transversal: alternate interior angles equal, co-interior angles supplementary (sum=180°).'},
+       {name:'Triangle Congruence',def:'Two triangles are congruent if they are identical in shape and size. The 5 congruence rules are SSS, SAS, ASA, AAS, and RHS.',ex:'SSS: all 3 sides equal | SAS: 2 sides and included angle | ASA: 2 angles and included side | RHS: right angle, hypotenuse, one side'},
+       {name:'Triangle Similarity',def:'Two triangles are similar if they have the same shape but not necessarily the same size. Similar triangles have equal angles and proportional sides.',ex:'AA rule: two pairs of equal angles → similar triangles | SAS: one angle equal, sides proportional | Scale factor k: corresponding sides ratio = k, areas ratio = k²'},
+       {name:'Pythagoras Theorem',def:'In a right-angled triangle, the square of the hypotenuse equals the sum of squares of the other two sides: a²+b²=c²',ex:'3²+4²=5² ✓ | 5²+12²=13² ✓ | To find hypotenuse: c=√(a²+b²). Converse: if a²+b²=c² then the triangle is right-angled.'},
+       {name:'Circle Theorems',def:'Key theorems about circles: Angle in a semicircle = 90°. Angles in the same segment are equal. The angle at the centre is twice the angle at the circumference. Tangent is perpendicular to radius.',ex:'Tangent-radius angle = 90° | Chord bisected by perpendicular from centre | Equal chords are equidistant from centre'},
+     ],
+     definition:'Geometry is the study of shapes, sizes, positions, and properties of figures. It develops logical reasoning through proofs and real-world problem-solving.',
+     example:['Angle sum of triangle = 180°','Pythagoras: a²+b²=c²','Tangent ⊥ radius'],
+     marks:{1:'State theorem / identify rule',2:'Short proof / coordinate calculation',3:'Full theorem proof',5:'Construction + proof'}},
+
+    {id:'mensuration',name:'Mensuration',icon:'📏',color:'#854f0b',bg:'#faeeda',
+     subtopics:[
+       {name:'Area & Perimeter (2D)',def:'Area is the amount of space inside a 2D shape (measured in square units). Perimeter is the total length of the boundary.',ex:'Rectangle: Area=l×b, Perimeter=2(l+b) | Triangle: Area=½×b×h | Circle: Area=πr², Circumference=2πr | Trapezium: Area=½(a+b)×h'},
+       {name:'Area of Sector & Segment',def:'A sector is a "pie slice" of a circle. A segment is the region between a chord and the arc. Arc length = (θ/360°)×2πr.',ex:'Area of sector = (θ/360°)×πr² | Area of segment = Area of sector − Area of triangle'},
+       {name:'Surface Area (3D)',def:'Surface Area is the total area of all outer faces of a 3D solid. Curved Surface Area (CSA) includes only curved parts; Total Surface Area (TSA) includes all faces.',ex:'Cylinder: CSA=2πrh, TSA=2πr(r+h) | Cone: CSA=πrl, TSA=πr(r+l) | Sphere: TSA=4πr² | Cube: 6a²'},
+       {name:'Volume (3D)',def:'Volume is the amount of 3D space occupied by a solid, measured in cubic units.',ex:'Cuboid: V=l×b×h | Cylinder: V=πr²h | Cone: V=(1/3)πr²h | Sphere: V=(4/3)πr³ | Hemisphere: V=(2/3)πr³'},
+       {name:'Combined Solids',def:'When two or more solid shapes are joined or one is placed on another, find volume/surface area of each component and combine (adding or subtracting as appropriate).',ex:'Cone on cylinder: Total volume = Volume of cone + Volume of cylinder | TSA = CSA of cone + CSA of cylinder + area of one circular base'},
+     ],
+     definition:'Mensuration measures geometric figures — computing lengths, areas, and volumes for both 2D shapes and 3D solids.',
+     example:['CSA of cylinder = 2πrh','V of cone = (1/3)πr²h','Area of sector = (θ/360°)×πr²'],
+     marks:{1:'State formula / direct calculation',2:'Single solid area/volume',3:'Combined solid problem',5:'Multi-step real-world solid problem'}},
+
+    {id:'trig',name:'Trigonometry',icon:'📊',color:'#993c1d',bg:'#fde8e0',
+     subtopics:[
+       {name:'Trigonometric Ratios',def:'Six ratios relate the angles and sides of a right-angled triangle. SOH-CAH-TOA: Sin=Opposite/Hypotenuse, Cos=Adjacent/Hypotenuse, Tan=Opposite/Adjacent. Cosec, Sec, Cot are their reciprocals.',ex:'In ΔABC (right angle at C): sin A = BC/AB | cos A = AC/AB | tan A = BC/AC | Memory: SOH-CAH-TOA'},
+       {name:'Standard Angles',def:'The trigonometric values for 0°, 30°, 45°, 60°, 90° are fixed and must be memorised. They are derived from equilateral and isosceles right triangles.',ex:'sin 0°=0, sin 30°=1/2, sin 45°=1/√2, sin 60°=√3/2, sin 90°=1 | Pattern for sin: √0/2, √1/2, √2/2, √3/2, √4/2'},
+       {name:'Trigonometric Identities',def:'Identities are equations involving trig functions that are true for all valid angles. The three fundamental Pythagorean identities are derived from sin²θ+cos²θ=1.',ex:'sin²θ+cos²θ=1 | 1+tan²θ=sec²θ | 1+cot²θ=cosec²θ | These are used to prove other identities and simplify expressions.'},
+       {name:'Heights & Distances',def:'Trigonometry is applied to find heights of towers, buildings, and distances across rivers using angles of elevation (looking up) and depression (looking down).',ex:'Observer looks up at top of tower → angle of elevation. Person on cliff looks down at boat → angle of depression. tan θ = height/distance (for right angle from horizontal).'},
+     ],
+     definition:'Trigonometry studies the relationships between angles and sides of triangles, with applications to heights, distances, waves, and engineering.',
+     example:['sin 45° = 1/√2','Identity: sin²θ+cos²θ=1','Heights: tan θ = opposite/adjacent'],
+     marks:{1:'Standard value / identify ratio',2:'Simplify using identity',3:'Prove trigonometric identity',5:'Heights & distances word problem'}},
+
+    {id:'stats',name:'Statistics',icon:'📈',color:'#0f6e56',bg:'#d8f3dc',
+     subtopics:[
+       {name:'Mean',def:'The Mean (arithmetic average) is the sum of all values divided by the count. For grouped data, use the formula: Mean = Σf·xᵢ / Σf (where xᵢ = class midpoint, f = frequency).',ex:'Mean of 4,6,8,10,12 = 40/5 = 8 | For grouped data with classes 0–10, 10–20: xᵢ = 5, 15 → Mean = Σf·xᵢ / Σf'},
+       {name:'Median',def:'The Median is the middle value when data is arranged in order. For grouped data: Median = L + [(N/2 − cf)/f] × h',ex:'Ungrouped: 3,5,7,9,11 → Median = 7 (middle value) | Even count: average of two middle values | Grouped: use cumulative frequency'},
+       {name:'Mode',def:'The Mode is the most frequently occurring value. For grouped data: Mode = L + [(f₁−f₀)/(2f₁−f₀−f₂)] × h where L=lower limit of modal class.',ex:'Ungrouped: 4,5,4,2,4,7 → Mode = 4 (appears most) | Multiple modes possible | Modal class = class with highest frequency'},
+       {name:'Ogive',def:'An Ogive (cumulative frequency curve) is a graph that shows cumulative frequencies. Less-than ogive slopes upward; more-than ogive slopes downward. Median = x-value where they intersect.',ex:'Draw less-than ogive by plotting (upper class limit, cumulative frequency) → smooth curve → median at N/2 mark on y-axis.'},
+     ],
+     definition:'Statistics involves collecting, organising, and analysing data. Central tendency measures (mean, median, mode) summarise data with a single representative value.',
+     example:['Mean = Σx/n','Median formula for grouped data','Mode = most frequent value'],
+     marks:{1:'Direct calculation of mean/median/mode',2:'Grouped data formula',3:'Full grouped table calculation',5:'Ogive construction + graphical median'}},
+
+    {id:'prob',name:'Probability',icon:'🎲',color:'#3c3489',bg:'#ede0ff',
+     subtopics:[
+       {name:'Basic Probability',def:'Probability measures how likely an event is: P(E) = Number of favourable outcomes / Total number of outcomes. P ranges from 0 (impossible) to 1 (certain).',ex:'P(Head on coin) = 1/2 | P(6 on die) = 1/6 | P(any card from deck) = 52/52 = 1 | P(impossible event) = 0'},
+       {name:'Sample Space',def:'The Sample Space is the set of all possible outcomes of a random experiment. Listing the sample space is the first step in solving probability problems.',ex:'Coin: {H, T} | Die: {1,2,3,4,5,6} | Two coins: {HH, HT, TH, TT} | Card deck: 52 outcomes — 4 suits × 13 cards each'},
+       {name:'Complementary Events',def:'The complement of event E (written Ē or E\') contains all outcomes NOT in E. P(E) + P(Ē) = 1, so P(Ē) = 1 − P(E).',ex:'P(not getting 6 on die) = 1 − 1/6 = 5/6 | P(at least one head from 2 coins) = 1 − P(no heads) = 1 − 1/4 = 3/4'},
+       {name:'Types of Events',def:'Mutually Exclusive events cannot occur at the same time — P(A and B) = 0. Exhaustive events cover all outcomes. Independent events do not affect each other.',ex:'Rolling a 2 and rolling a 5 on one die = mutually exclusive | Drawing a red card OR a king = NOT mutually exclusive (king of hearts is both)'},
+     ],
+     definition:'Probability quantifies uncertainty — expressing the likelihood of outcomes as numbers between 0 and 1. Classical probability counts equally likely outcomes.',
+     example:['P(E) = favourable/total','P(E) + P(Ē) = 1','Sample space for 2 dice = 36 outcomes'],
+     marks:{1:'Direct P — die/coin/simple bag',2:'Sample space + probability',3:'Multi-event probability',5:'Combined event table with multiple Ps'}},
+
+    {id:'arithmetic',name:'Applied Arithmetic',icon:'💰',color:'#412402',bg:'#faeeda',
+     subtopics:[
+       {name:'Profit, Loss & Discount',def:'Profit = SP − CP (when SP > CP). Loss = CP − SP (when CP > SP). Profit% = (Profit/CP)×100. Discount = Marked Price − Selling Price. Discount% = (Discount/MP)×100.',ex:'CP=₹80, SP=₹100: Profit=₹20, Profit%=25% | MP=₹500, Discount 20%: SP=₹400 | After discount, add GST for final price.'},
+       {name:'Simple & Compound Interest',def:'Simple Interest: SI=(P×R×T)/100. Compound Interest: A=P(1+R/100)ⁿ; CI=A−P. CI is always greater than SI for same P, R, T (when T>1 year).',ex:'SI: ₹1000 at 10% for 2 years = ₹200 | CI: ₹1000 at 10% for 2 years = ₹210 | Difference = ₹10 (interest on first year\'s interest)'},
+       {name:'Time, Speed & Distance',def:'Speed = Distance/Time. Distance = Speed × Time. Time = Distance/Speed. Convert km/h to m/s: multiply by 5/18. For trains: add lengths when crossing.',ex:'Train 100m long, platform 200m long, speed 60km/h: Time = (100+200)/(60×5/18) = 300/16.67 = 18 sec'},
+       {name:'Time & Work',def:'If A does a job in n days, A\'s 1-day work = 1/n. Combine fractions for work done together. LCM method: assume total work = LCM of individual times.',ex:'A: 12 days (work/day=1/12), B: 15 days (work/day=1/15). Together: 1/12+1/15 = 9/60 = 3/20. Time = 20/3 = 6⅔ days'},
+       {name:'Ratio & Proportion',def:'Ratio compares two quantities a:b = a/b. Proportion says two ratios are equal: a:b = c:d ↔ ad=bc (cross-multiplication). Unitary method finds the value of one unit first.',ex:'a:b=c:d → ad=bc | If 5 pens cost ₹75: 1 pen costs ₹15, so 8 pens cost ₹120 (unitary method).'},
+     ],
+     definition:'Applied Arithmetic covers practical mathematical concepts used in commerce, banking, transport, and everyday problem-solving.',
+     example:['Profit%=(Profit/CP)×100','SI=(P×R×T)/100','Speed=Distance/Time'],
+     marks:{1:'Direct formula application',2:'1–2 step word problem',3:'Multi-step commercial problem',5:'Complex real-world problem (GST, CI, combined work)'}},
+  ],
+
+  basic: [
+    {id:'add1d',name:'Addition (1-digit)',icon:'1️⃣',color:'#264653',bg:'#dce8ef',
+     subtopics:[{name:'Single-digit addition',def:'Adding two or more single-digit numbers (1–9). The sum can be up to 18. This is the foundation of all arithmetic.',ex:'3 + 5 = 8 | 7 + 6 = 13 | 9 + 9 = 18'}],
+     definition:'Single-digit addition is the most fundamental arithmetic skill. It involves adding numbers from 1 to 9 together.',
+     example:['4 + 3 = 7','8 + 7 = 15','9 + 9 = 18'],
+     marks:{1:'Direct addition fact'}},
+    {id:'add2d',name:'Addition (2-digit)',icon:'2️⃣',color:'#2d6a4f',bg:'#d8f3dc',
+     subtopics:[{name:'Two-digit addition',def:'Adding two 2-digit numbers (10–99). Involves carrying (regrouping) when the sum of a column exceeds 9.',ex:'23 + 45 = 68 | 57 + 36 = 93 (carry 1) | 89 + 74 = 163 (carry in both columns)'}],
+     definition:'Two-digit addition develops the concept of place value and carrying (regrouping) in ones and tens columns.',
+     example:['34 + 52 = 86','47 + 65 = 112','78 + 98 = 176'],
+     marks:{1:'Direct addition',2:'Word problem with 2-digit addition'}},
+    {id:'add3d',name:'Addition (3-digit)',icon:'➕',color:'#534ab7',bg:'#ede0ff',
+     subtopics:[{name:'Three-digit addition',def:'Adding 3-digit numbers (100–999). Uses the column method with carrying across hundreds, tens, and ones places.',ex:'234 + 561 = 795 | 456 + 378 = 834 | 789 + 654 = 1443 (4-digit result)'}],
+     definition:'Three-digit addition extends the understanding of place value and carrying through hundreds, tens, and ones.',
+     example:['342 + 251 = 593','567 + 489 = 1056','999 + 999 = 1998'],
+     marks:{1:'Direct addition',2:'Word problem with 3-digit addition'}},
+    {id:'sub1d',name:'Subtraction (1-digit)',icon:'1️⃣',color:'#854f0b',bg:'#faeeda',
+     subtopics:[{name:'Single-digit subtraction',def:'Subtracting a smaller single-digit number from a larger one (result is always 0–8). The inverse of addition.',ex:'8 − 3 = 5 | 9 − 6 = 3 | 7 − 7 = 0 | Used for "taking away", "difference between", "how many more"'}],
+     definition:'Single-digit subtraction is the inverse of addition — finding what remains when a quantity is taken away.',
+     example:['7 − 4 = 3','9 − 5 = 4','6 − 6 = 0'],
+     marks:{1:'Direct subtraction fact'}},
+    {id:'sub2d',name:'Subtraction (2-digit)',icon:'2️⃣',color:'#993c1d',bg:'#fde8e0',
+     subtopics:[{name:'Two-digit subtraction',def:'Subtracting one 2-digit number from another. May involve borrowing (regrouping) when the top digit is smaller than the bottom digit in a column.',ex:'85 − 32 = 53 | 72 − 48 = 24 (borrow from tens) | 100 − 37 = 63'}],
+     definition:'Two-digit subtraction develops borrowing/regrouping skills and deeper place value understanding.',
+     example:['76 − 34 = 42','81 − 57 = 24','90 − 45 = 45'],
+     marks:{1:'Direct subtraction',2:'Word problem'}},
+    {id:'sub3d',name:'Subtraction (3-digit)',icon:'➖',color:'#3c3489',bg:'#ede0ff',
+     subtopics:[{name:'Three-digit subtraction',def:'Subtracting 3-digit numbers. Multiple borrows may be needed across ones, tens, and hundreds columns.',ex:'752 − 328 = 424 | 900 − 467 = 433 | 1000 − 567 = 433'}],
+     definition:'Three-digit subtraction extends borrowing across hundreds columns and strengthens place-value understanding.',
+     example:['645 − 213 = 432','800 − 356 = 444','912 − 678 = 234'],
+     marks:{1:'Direct subtraction',2:'Word problem'}},
+    {id:'mul1d',name:'Multiplication (1-digit)',icon:'1️⃣',color:'#185fa5',bg:'#e6f1fb',
+     subtopics:[{name:'Single-digit multiplication',def:'Multiplying two single-digit numbers. Forms the multiplication tables 1–9. Product can be up to 81 (9×9).',ex:'3 × 4 = 12 | 7 × 8 = 56 | 9 × 9 = 81 | Memorising tables 1–12 is essential for mental arithmetic.'}],
+     definition:'Single-digit multiplication builds the multiplication tables foundation that underpins all higher arithmetic.',
+     example:['6 × 7 = 42','8 × 9 = 72','4 × 4 = 16'],
+     marks:{1:'Table fact / direct multiplication'}},
+    {id:'mul2d',name:'Multiplication (2-digit)',icon:'2️⃣',color:'#3b6d11',bg:'#eaf3de',
+     subtopics:[{name:'Two-digit multiplication',def:'Multiplying a 2-digit number by a 1-digit or 2-digit number using the standard algorithm. Involves partial products.',ex:'23 × 4 = 92 | 15 × 12 = 180 | 37 × 25 = 925 (using partial products: 37×20=740, 37×5=185, sum=925)'}],
+     definition:'Two-digit multiplication introduces the standard long multiplication algorithm with partial products and carrying.',
+     example:['24 × 6 = 144','32 × 15 = 480','47 × 23 = 1081'],
+     marks:{1:'Direct multiplication',2:'Multi-step / word problem'}},
+    {id:'mul3d',name:'Multiplication (3-digit)',icon:'✖',color:'#6d4c9a',bg:'#ede0ff',
+     subtopics:[{name:'Three-digit multiplication',def:'Multiplying a 3-digit number by a single-digit number. Result can be up to 4 digits. Uses place value and carrying.',ex:'234 × 3 = 702 | 456 × 7 = 3192 | 999 × 9 = 8991'}],
+     definition:'Three-digit multiplication strengthens the multiplication algorithm and develops estimation skills.',
+     example:['123 × 4 = 492','345 × 6 = 2070','789 × 8 = 6312'],
+     marks:{1:'Direct multiplication',2:'Word problem'}},
+    {id:'div1d',name:'Division (1-digit)',icon:'1️⃣',color:'#e76f51',bg:'#fde8e0',
+     subtopics:[{name:'Single-digit division',def:'Dividing a number by a single-digit divisor — the inverse of multiplication. Quotient and sometimes a remainder.',ex:'12 ÷ 4 = 3 | 15 ÷ 3 = 5 | 17 ÷ 5 = 3 remainder 2 | Division fact families: 3×4=12 → 12÷3=4 → 12÷4=3'}],
+     definition:'Division is sharing equally or grouping. Single-digit division is the inverse of multiplication tables.',
+     example:['24 ÷ 6 = 4','35 ÷ 7 = 5','19 ÷ 4 = 4 remainder 3'],
+     marks:{1:'Direct division fact'}},
+    {id:'div2d',name:'Division (2-digit)',icon:'2️⃣',color:'#2d6a4f',bg:'#d8f3dc',
+     subtopics:[{name:'Two-digit division',def:'Dividing a 2-digit (or larger) number by a 2-digit divisor using long division. May include a remainder.',ex:'84 ÷ 12 = 7 | 95 ÷ 15 = 6 remainder 5 | 144 ÷ 12 = 12 | Steps: Divide → Multiply → Subtract → Bring down'}],
+     definition:'Two-digit division introduces long division method and develops number sense around factors and multiples.',
+     example:['90 ÷ 15 = 6','128 ÷ 16 = 8','95 ÷ 12 = 7 remainder 11'],
+     marks:{1:'Direct division',2:'Word problem with division'}},
+    {id:'div3d',name:'Division (3-digit)',icon:'➗',color:'#854f0b',bg:'#faeeda',
+     subtopics:[{name:'Three-digit division',def:'Dividing a 3-digit number by a single-digit divisor using long division. Tests fluency with multiplication facts and subtraction.',ex:'432 ÷ 6 = 72 | 756 ÷ 7 = 108 | 999 ÷ 9 = 111'}],
+     definition:'Three-digit division develops fluency with the long division algorithm and estimation of partial quotients.',
+     example:['369 ÷ 3 = 123','480 ÷ 8 = 60','756 ÷ 4 = 189'],
+     marks:{1:'Direct long division',2:'Word problem'}},
+    {id:'fractions',name:'Fractions',icon:'½',color:'#185fa5',bg:'#e6f1fb',
+     subtopics:[
+       {name:'Understanding Fractions',def:'A fraction represents a part of a whole: numerator/denominator. The numerator tells how many parts are taken; denominator tells total equal parts.',ex:'3/4 = 3 out of 4 equal parts. Proper fraction: numerator < denominator. Improper: numerator ≥ denominator. Mixed number: whole + fraction.'},
+       {name:'Operations with Fractions',def:'Addition/Subtraction of fractions: must have same denominator (find LCM if different). Multiplication: multiply numerators and denominators. Division: multiply by reciprocal.',ex:'1/2 + 1/3 = 3/6 + 2/6 = 5/6 | 2/3 × 3/4 = 6/12 = 1/2 | 2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6'},
+       {name:'Equivalent Fractions',def:'Equivalent fractions represent the same value. Created by multiplying/dividing numerator and denominator by the same non-zero number.',ex:'1/2 = 2/4 = 3/6 = 4/8 | To simplify: divide by HCF | 12/16 = 3/4 (divide both by HCF=4)'},
+     ],
+     definition:'Fractions represent parts of a whole or a group. Understanding fractions is crucial for decimals, percentages, and algebra.',
+     example:['1/2 + 1/3 = 5/6','3/4 × 2/5 = 6/20 = 3/10','2/3 ÷ 1/4 = 8/3'],
+     marks:{1:'Identify / simple fraction fact',2:'Add/subtract fractions',3:'Multi-step fraction problem'}},
+    {id:'integers',name:'Integers',icon:'⁺⁻',color:'#534ab7',bg:'#ede0ff',
+     subtopics:[
+       {name:'Integer Number Line',def:'Integers include all positive whole numbers, zero, and negative whole numbers. On the number line, they extend in both directions from 0.',ex:'-5 is to the left of 0 | -3 is greater than -7 | |−5| = 5 (absolute value) | The integer closest to 0 is greater.'},
+       {name:'Integer Operations',def:'Adding integers: same sign → add and keep sign. Different signs → subtract smaller absolute value from larger, keep sign of larger. Multiplying/dividing: same signs → positive result, different signs → negative result.',ex:'(−3)+(−5)=−8 | (−3)+(+5)=+2 | (−3)×(−5)=+15 | (−3)×(+5)=−15 | (−12)÷(−3)=+4'},
+     ],
+     definition:'Integers extend the number system to include negative numbers, enabling representation of temperatures, debts, altitudes, and directions.',
+     example:['(−4) + (−5) = −9','(−3) × (+4) = −12','(−12) ÷ (−3) = +4'],
+     marks:{1:'Direct integer operation',2:'Multi-step integer problem'}},
+    {id:'decimals',name:'Decimals',icon:'0.5',color:'#3b6d11',bg:'#eaf3de',
+     subtopics:[
+       {name:'Decimal Place Value',def:'Decimals extend the place value system to represent parts of a whole. Each place to the right of the decimal point is 10× smaller: tenths, hundredths, thousandths.',ex:'3.47: 3=ones, 4=tenths, 7=hundredths | 0.5 = 5/10 = 1/2 | 0.25 = 25/100 = 1/4'},
+       {name:'Decimal Operations',def:'Addition/Subtraction: align decimal points then compute as with whole numbers. Multiplication: multiply as whole numbers, then count total decimal places. Division: move decimal point to make divisor whole.',ex:'2.5 + 1.75 = 4.25 | 3.4 × 2 = 6.8 | 7.2 ÷ 3 = 2.4'},
+     ],
+     definition:'Decimals are another way to represent fractions with denominators that are powers of 10. They are essential for measurement, money, and science.',
+     example:['0.5 = 1/2','2.5 + 1.75 = 4.25','3.6 ÷ 4 = 0.9'],
+     marks:{1:'Direct decimal operation',2:'Decimal word problem'}},
+    {id:'percentages',name:'Percentages',icon:'%',color:'#993c1d',bg:'#fde8e0',
+     subtopics:[
+       {name:'Understanding Percentages',def:'Percent means "per hundred". p% = p/100. To convert fraction to percent: multiply by 100. To find p% of n: (p/100)×n.',ex:'50% = 50/100 = 1/2 | 25% of 80 = (25/100)×80 = 20 | 3/4 = 75% | To increase by 10%: multiply by 1.10'},
+       {name:'Percentage Problems',def:'Percentage increase/decrease, profit/loss%, finding original value, and percentage comparison are standard problem types.',ex:'Price ₹500, increased 20%: new price = 500×1.2 = ₹600 | Marks 72/90: percentage = (72/90)×100 = 80%'},
+     ],
+     definition:'Percentages express quantities as parts of 100, making comparisons easy. They are used in finance, statistics, and everyday calculations.',
+     example:['25% of 200 = 50','60% = 3/5','Increase ₹400 by 15% = ₹460'],
+     marks:{1:'Direct percentage calculation',2:'Percentage word problem',3:'Multi-step percentage problem'}},
+    {id:'tables',name:'Multiplication Tables',icon:'×',color:'#264653',bg:'#dce8ef',
+     subtopics:[{name:'Times Tables 1–20',def:'Multiplication tables are the products of a number with 1 through 20. Fluency with tables 1–12 is essential. Tables 13–20 extend this skill.',ex:'Table of 7: 7×1=7, 7×2=14, 7×3=21, 7×4=28, 7×5=35, 7×6=42, 7×7=49, 7×8=56, 7×9=63, 7×10=70'}],
+     definition:'Multiplication tables are the backbone of arithmetic. Memorising them enables quick mental calculation for multiplication, division, fractions, and more.',
+     example:['8 × 7 = 56','12 × 11 = 132','15 × 8 = 120'],
+     marks:{1:'Direct table fact'}},
+    {id:'placevalue',name:'Place Value',icon:'🏛',color:'#6d4c9a',bg:'#ede0ff',
+     subtopics:[{name:'Indian Place Value System',def:'The Indian number system groups digits as: ones, tens, hundreds, thousands, ten-thousands, lakhs, ten-lakhs, crores. Commas separate groups: 1,23,456.',ex:'In 5,43,261: 5=lakhs, 4=ten-thousands, 3=thousands, 2=hundreds, 6=tens, 1=ones. Number name: Five lakh forty-three thousand two hundred sixty-one.'}],
+     definition:'Place value defines the value of each digit based on its position in a number. It is the foundation of the entire number system.',
+     example:['Units digit of 4,567 = 7','Thousands digit of 23,456 = 3','1,00,000 = One lakh'],
+     marks:{1:'Identify digit by place / write number name',2:'Expanded form / compare numbers'}},
+    {id:'lcmhcf',name:'LCM & HCF',icon:'🔗',color:'#3c3489',bg:'#ede0ff',
+     subtopics:[
+       {name:'Factors & Multiples',def:'A factor of n divides n exactly. A multiple of n is n multiplied by any integer. Every number has a finite set of factors but an infinite set of multiples.',ex:'Factors of 12: 1,2,3,4,6,12 | Multiples of 5: 5,10,15,20,25… | Prime number has exactly 2 factors: 1 and itself.'},
+       {name:'HCF (GCD)',def:'The HCF (Highest Common Factor) or GCD is the largest number that divides all the given numbers exactly. Find by: listing factors, prime factorisation, or Euclid\'s algorithm.',ex:'HCF(12,18)=6 | HCF(24,36,48)=12 | Euclid: HCF(48,18): 48=2×18+12; 18=1×12+6; 12=2×6+0 → HCF=6'},
+       {name:'LCM',def:'The LCM (Least Common Multiple) is the smallest number divisible by all the given numbers. Found by: listing multiples, prime factorisation, or LCM=Product/HCF.',ex:'LCM(4,6)=12 | LCM(12,18)=36 | For two numbers: LCM=a×b/HCF'},
+     ],
+     definition:'LCM and HCF are fundamental to working with fractions, solving word problems about repeated events, and understanding divisibility.',
+     example:['HCF(12,18) = 6','LCM(4,6) = 12','LCM×HCF = Product of two numbers'],
+     marks:{1:'Direct LCM or HCF',2:'Find both LCM and HCF / word problem',3:'Multi-number LCM/HCF with application'}},
+    {id:'roman',name:'Roman Numerals',icon:'Ⅷ',color:'#854f0b',bg:'#faeeda',
+     subtopics:[{name:'Roman Numeral System',def:'Roman numerals use letters to represent values: I=1, V=5, X=10, L=50, C=100, D=500, M=1000. Subtraction rule: IV=4 (1 before 5), IX=9, XL=40, XC=90, CD=400, CM=900.',ex:'VIII=8 | XIV=14 | XLI=41 | XCIX=99 | CDXLIV=444 | MMXXIV=2024'}],
+     definition:'Roman numerals are an ancient number system still used in clocks, book chapters, film copyright years, and formal documents.',
+     example:['IX = 9','XLII = 42','MCMXCIX = 1999'],
+     marks:{1:'Convert Roman to Hindu-Arabic or vice versa'}},
+  ]
+};
+
+// ═══════════════════════════════════════
+// STATIC QUESTION BANKS (large pools — for English & advanced Maths)
+// ═══════════════════════════════════════
+const STATIC_BANK = {
+  english: {
+    pos:{
+      1:['Identify the noun: "The children played in the garden."','Fill in: She went _____ school. (to/at/in)','True/False: "Quickly" is an adverb.','Which is a Proper Noun? (city/London/river/road)','MCQ: "Benevolent" synonym — (kind/cruel/selfish/rude)','Identify the conjunction: "She was tired but she kept working."','Fill: I am fond _____ reading. (of/for/with)','True/False: "The dog barked" — "dog" is a common noun.','Identify: "Gold is precious." — which word is a material noun?','MCQ: Adjective in "A tall man walked in." — (tall/man/walked/in)','Identify the pronoun: "She told him about it."','Fill: She bought _____ apple. (a/an/the)','True/False: "Bravery" is an abstract noun.','MCQ: "Ours" is a — (personal/possessive/reflexive) pronoun','Identify the interjection: "Ouch! That hurt."','Fill: He is _____ honest man. (a/an/the)','True/False: "We" is a plural pronoun.','MCQ: "He speaks softly." — "softly" is an — (adjective/adverb/noun)','Identify the preposition: "The cat sat under the table."','Fill: She arrived _____ Monday. (in/on/at)','True/False: "And" is a subordinating conjunction.','MCQ: "Beautiful" is what kind of adjective? (descriptive/numeral/demonstrative)','Identify: What part of speech is "golden"? (golden gate bridge)','Fill: _____ are you from? (Where/Who/Whose)','True/False: "Run" can be both a noun and a verb.','MCQ: "A flock of birds" — "flock" is a — (common/collective/abstract) noun','Identify verb type: "The milk smells sour." (action/linking)','Fill: He worked hard, _____ he failed. (but/and/so)','True/False: "The" is a definite article.','MCQ: The adverb in "She sings very beautifully" is — (very/sings/beautifully/she)'],
+      2:['Underline adjectives: "The tiny, delicate flower bloomed in the warm sunshine."','Rewrite using comparative: "She is the most intelligent student."','Find 3 nouns and state their type: "Honesty is the best quality a person can have."','Identify verb type: "She had been sleeping for hours." (tense + verb type)','Find all prepositions: "He jumped over the fence and ran through the field."','Rewrite using superlative: "John runs faster than Tom."','Identify pronoun type: "This is mine" and "The boy who won is here."','Find conjunction and classify: "Neither he came nor did he call."','Identify adverb and state type: "She comes here daily."','Find 2 interjections and explain emotion expressed: "Alas! He is no more. Hurray! We won."'],
+      3:['Read the paragraph. List 2 nouns (with types), 2 verbs (action/linking), 2 adjectives (with degree), 2 adverbs (with type): "The extremely tired soldier bravely marched forward. He was a courageous man."','Write 3 sentences each using a different type of adjective (descriptive, numeral, demonstrative).','Identify all 8 parts of speech used in: "Wow! The young child quietly placed a beautiful flower on the old, broken table."'],
+      5:['Write a paragraph of 120 words about your favourite teacher. Underline and label one example of each of the 8 parts of speech.','Write a paragraph on "Importance of Sports" using at least 4 different types of nouns, 3 tenses, and 2 conjunctions. Identify them.']
+    },
+    tenses:{
+      1:['She _____ (has eaten/ate) before I arrived.','True/False: "I have been studying" is Past Perfect Continuous.','MCQ: "They play cricket daily" is — (Simple Present/Present Continuous)','Fill: She _____ (was reading/read) when I called.','Identify tense: "He had left before she arrived."','True/False: "She will be sleeping" is Future Continuous.','Fill: By 6 PM he _____ (will have/will have been) finishing work.','MCQ: "She has lived here for years" is — (Simple Present/Present Perfect)','Identify: "I had been waiting for an hour." — tense name?','Fill: We _____ (are going/go) to the market tomorrow as planned.','True/False: "She wrote" is Simple Past tense.','MCQ: Correct form — "He _____ (is sleeping/sleeps) right now."','Identify tense: "By next year, she will have completed her degree."','Fill: He _____ (plays/played) cricket yesterday.','True/False: "I am knowing the answer" is grammatically correct.','MCQ: "The train leaves at 7 AM" is — (Simple Present/Present Continuous)','Identify: "She has been crying since morning." — name the tense.','Fill: I _____ (study/studied/have studied) for this exam all week.','True/False: Past Continuous uses "had + V3".','MCQ: "He worked hard" is — (Simple Past/Past Continuous)'],
+      2:['Change to Passive: "She is writing a letter."','Rewrite in Past Perfect: "She finishes work before he arrives."','Correct: "He go to school yesterday."','Convert to Future Perfect: "She completes the project by Monday."','Change to Present Continuous: "She sings every morning."','Rewrite in Past Perfect Continuous: "She waited for 2 hours. Then the bus came."','Convert to Future Continuous: "At 8 PM, she will eat dinner."','Change to Present Perfect: "She wrote the report."','Correct tense: "By tomorrow, I finish all my work."','Change to Past Continuous: "She read a book. He entered the room."'],
+      3:['Rewrite the paragraph changing all verbs to Past Simple: "She wakes up early every morning. She makes tea and reads the newspaper. She goes to school by 8 AM."','Convert these 4 sentences each to the tense instructed: (a)→Past Perfect (b)→Present Continuous (c)→Future Perfect Continuous (d)→Simple Future.','Identify and correct 3 tense errors in: "She has went to school yesterday. He is sleeping when she came. They will arrived tomorrow."'],
+      5:['Write a short story of 150 words. Use at least 5 different tenses and underline each, labelling the tense name.','Write a personal diary entry of 200 words describing your yesterday (past), today (present), and tomorrow\'s plans (future). Use at least 8 different tenses.']
+    },
+    voice:{
+      1:['Identify: "The cake was eaten by him." — Active or Passive?','Identify: He said, "I am going." — Direct or Indirect?','True/False: "She told me she was tired." is Direct Speech.','MCQ: Passive of "She writes a letter" — (A letter is written by her / A letter was written by her)','True/False: "The match was won by India." is Passive Voice.','MCQ: "He is reading the book" in Passive — (The book is being read by him / The book is read by him)','Identify: Direct or Indirect — "She asked if I was coming."','True/False: In Indirect Speech, "yesterday" becomes "the previous day."','MCQ: Active Voice of "The cake was baked by mother" — (Mother baked the cake / Mother bakes the cake)','Identify: "Alas! He has failed." when reported becomes what type of indirect sentence?','True/False: Passive Voice always uses a form of "be" + past participle.','MCQ: In indirect of "He said, \'I love cricket\'," the tense changes to — (loved/loves/will love)','Identify: "He ordered me to leave." — What was the original direct speech likely?','True/False: "They are playing" in passive is "They are being played." (True/False — which part is wrong)','MCQ: "Who wrote this poem?" in passive — (By whom was this poem written? / Who was this poem written by?)'],
+      2:['Change to Passive: "She is writing a letter."','Change to Indirect: He said, "I am going to the market."','Change to Active: "The homework was completed by the students."','Change to Direct: She said that she had finished her work.','Change to Passive (Past Continuous): "She was singing a song."','Change to Indirect: She said, "I will meet you tomorrow."','Change to Active: "The trees were planted by the students yesterday."','Change to Indirect (question): He asked, "Where do you live?"','Change to Passive (Present Perfect): "She has written three books."','Change to Indirect (command): The teacher said, "Open your books."'],
+      3:['Convert these 3 sentences — (a)Active→Passive (b)Passive→Active (c)Direct→Indirect: (a)"The carpenter is repairing the chair." (b)"A letter was written by him." (c)She said, "I have never seen such beauty."','Change this 5-line dialogue to Indirect Speech: Ram: "Where are you going?" Shyam: "I am going to the library." Ram: "What will you borrow?" Shyam: "I need a science book." Ram: "Please return it soon."'],
+      5:['Convert the following passage (Active Voice) fully to Passive Voice. Explain any tense changes made: "The principal announced the results. All students celebrated. The teachers distributed prizes. The students thanked the teachers. They also invited guests to the function."']
+    },
+    sentence:{
+      1:['Classify: "Although it was raining, she went out."','True/False: A compound sentence has only one main clause.','Identify subordinate clause: "She left before he arrived."','MCQ: "He laughed and she cried." is — (Simple/Compound/Complex)','Classify: "She studies hard because she wants good marks."','True/False: "She sings." is a Complex sentence.','MCQ: "She came early; she got the best seat." is — (Simple/Compound/Complex)','Identify: which is the main clause in "When it rained, they ran home."','Classify: "The girl who won the prize is my sister is a brave student."','True/False: A Compound-Complex sentence must have at least 2 main clauses.','MCQ: "Come here." is a — (Simple/Compound/Complex) sentence.','Identify clause type: "What she said surprised everyone." (Noun/Adjective/Adverb clause)','Classify: "She sings and he dances, although both are tired."','True/False: Subordinate clause can stand alone as a sentence.','MCQ: The subordinating conjunction in "She cried because she failed" is — (cried/because/she/failed)'],
+      2:['Combine: "She worked hard. She passed." (Use: so…that)','Identify clause and its type: "The girl who won the prize is my sister."','Transform to Complex: "In spite of the rain, they played."','Combine using relative pronoun: "She met a man. The man was very tall."','Identify: noun clause / adjective clause / adverb clause: "I know what she wants."','Combine using "although": "He studied hard. He could not pass."','Transform: Change Compound to Complex: "She cried, for she was in pain."','Identify: Is "before he left" a main or subordinate clause?','Combine: "The sun set. The birds flew home." (Use: as soon as)','Change: "She is so tired that she cannot walk." — remove "so…that" and use "too…to".'],
+      3:['Join these 5 simple sentences into 2 compound-complex sentences: "She woke up early. She had breakfast. She took the bus. She reached school. She attended all classes."','Identify all clauses (main + subordinate) in the paragraph and classify each: "She went to the market because she needed vegetables, and she also visited her friend who lived nearby."','Write 4 sentences — one each of Simple, Compound, Complex, Compound-Complex — on the topic "My School".'],
+      5:['Write a paragraph of 150 words on "Life in a Big City" using at least 2 Simple, 2 Compound, 2 Complex, and 1 Compound-Complex sentence. Underline and label each type.','Write a short story of 200 words using all four types of sentences. Label each sentence type in brackets at the end of each sentence.']
+    },
+    comp:{
+      1:['True/False: Factual questions can be answered from explicit text.','Find: "The author was elated" — "elated" means? (from context)','MCQ: Inferential questions require — (reading between lines/finding exact words)','True/False: Summary should be written in first person using exact quotes.','What is the purpose of a comprehension passage title?','MCQ: Vocabulary in context means — (dictionary meaning/meaning as used in passage)','True/False: An implicit detail is directly stated in the text.','Find from passage: What is the antonym of "ancient" as used in para 2?','Identify: Is "The writer implies that…" a factual or inferential question?','True/False: A summary should be in the reader\'s own words.'],
+      2:['Why did the villagers refuse to leave their homes? (2–3 sentences)','What does the phrase "burning the midnight oil" mean in context?','Describe the main character in 2 sentences with evidence from text.','Explain the theme of the passage in your own words (2–3 sentences).','What can you infer about the author\'s attitude toward the subject?','Identify and explain two examples of figurative language in the passage.','What does the title suggest about the content of the passage?','How does the setting affect the mood of the passage?'],
+      3:['How does the writer convey the theme of courage? Use two examples from the text.','Describe the character of the protagonist in 3–4 sentences, with evidence.','Analyse the use of metaphor in para 3. What effect does it create?','What is the significance of the ending of the passage? Explain in detail.'],
+      5:['Summarise the given passage in about 100 words in your own words.','Write a character sketch of the main character based on the given passage. (100–120 words)']
+    },
+    writing:{
+      3:['Write a Notice for your school\'s Annual Sports Day. (60–80 words)','Write an email to your friend inviting them to your birthday party.','Write a message to your classmate about change of class timing.','Write a Notice informing students about a study tour. (60 words)','Write an email applying for the post of head boy/girl.','Write a short Notice about lost and found — a school bag.','Write an email to the librarian requesting for books.','Write a Notice for a school debate competition.'],
+      5:['Write a formal letter to the editor of a newspaper about the increasing pollution in your city.','Write an essay on "The Role of Technology in Education." (150–200 words)','Write a story using these hints: a strange noise / a dark forest / a brave girl / a hidden treasure.','Write a report on your school\'s Annual Day celebration. (150 words)','Write a formal letter to the Principal requesting permission for a picnic.','Write a descriptive essay: "A Rainy Evening" (150 words).','Write a story that ends: "…and that was the best decision she ever made."','Write a report on "The Importance of Tree Plantation" for your school magazine.','Write an argumentative essay: "Mobile phones should be banned in schools." (200 words)','Write a formal letter to the Municipal Corporation about poor road conditions.']
+    },
+    vocab:{
+      1:['Synonym of "Benevolent" = ?','Antonym of "Ancient" = ?','One-word: "One who kills for money" = ?','Homophones: "There/Their/They\'re" — fill: "_____ going to the park."','Synonym of "Eloquent" = ?','Antonym of "Transparent" = ?','One-word: "One who cannot read or write" = ?','Fill: "The meeting was postponed _____ of bad weather." (because/due/owing)','Synonym of "Obstinate" = ?','Antonym of "Meagre" = ?','One-word: "Fear of closed spaces" = ?','Fill: She arrived _____ time. (at/in/on)','Synonym of "Vivid" = ?','Antonym of "Lethargic" = ?','One-word: "A place where animals are kept" = ?','Fill: He is interested _____ music. (in/at/for)','Synonym of "Prudent" = ?','Antonym of "Extravagant" = ?','One-word: "Science of the universe" = ?','Fill: She insists _____ going alone. (on/in/for)','Synonym of "Candid" = ?','Antonym of "Cowardice" = ?','One-word: "One who loves books" = ?','Synonym of "Exemplary" = ?','Antonym of "Sluggish" = ?','One-word: "Murder of one\'s own father" = ?','Synonym of "Meticulous" = ?','Antonym of "Verbose" = ?','One-word: "Killing of a large number of people" = ?','Fill: They agreed _____ all the terms. (to/with/on)'],
+      2:['Use "bite the bullet" in a sentence.','Form 3 words from "care" using prefix/suffix.','Explain difference: affect vs effect — use each in a sentence.','Use idiom "beat around the bush" in a sentence.','Form words using prefix "un-" from: happy, kind, fair, do, well.','Explain: "It\'s raining cats and dogs" — meaning + use in sentence.','Form antonyms by adding prefix: honest, polite, legal, correct.','Use "a blessing in disguise" in a meaningful sentence.','Distinguish: principal vs principle — use each in a sentence.','Form 3 derivatives from root word "dict" (say).','Use "burning the midnight oil" with original sentence.','Form 3 words with suffix "-tion": educate, communicate, celebrate.','Distinguish: their / there / they\'re — use each in one sentence.','Use "kick the bucket" and explain its literal vs figurative meaning.','Form words with prefix "mis-": lead, understand, behave, manage.'],
+      3:['Read the paragraph. Find synonyms for 3 underlined words and antonyms for 2 others.','Explain 5 idioms with meanings and original sentences: (1)at the drop of a hat (2)under the weather (3)hit the nail on the head (4)let the cat out of the bag (5)once in a blue moon.','Form a word family from the root "port" (carry): 6 derivatives with meanings and use each in a sentence.'],
+      5:['Write a paragraph of 120 words using any 5 of the given idioms correctly in context.','Write an essay of 200 words using the vocabulary list: eloquent, exemplary, meticulous, candid, prudent, vivid — at least once each.']
+    },
+    editing:{
+      1:['Correct: "She don\'t likes mangoes."','Fill: She arrived _____ time. (at/in/on)','Spot error: "He is more taller than his brother."','Add punctuation: "what time does the train arrive"','Correct: "Yesterday I goed to school."','Fill: I am waiting _____ an hour. (since/for)','Spot: "She have been working here since 5 years."','Correct: "Neither he nor his friends was present."','Fill: "He is the best player _____ the team." (in/of/on)','Spot: "She plays tennis good."','Correct: "She is knowing the answer."','Fill: "He is _____ oldest in the class." (a/an/the)','Spot: "A number of students is absent today."','Correct: "He said that he will come tomorrow." (indirect → direct)','Fill: "The train arrives _____ 8 AM." (at/in/on)','Spot error: "She suggested him to leave early."','Correct: "He is much superior than his brother."','Fill: "She is proud _____ her daughter." (of/with/about)','Spot: "The committee have decided to postpone."','Correct: "Unless you don\'t work hard, you will fail."'],
+      2:['Rearrange: "the / went / she / market / to"','Correct 2 errors: "Yesterday I goed to school and meeted my friend."','Rearrange: "always / he / hard / works / diligently"','Find and correct: "She is too much weak to walk. She lay down on her bed."','Rearrange: "beautiful / a / girl / very / is / she"','Correct: "He insisted to go. She denied helping him."','Rearrange sentences into correct paragraph order: [given 4 sentences]','Correct errors: "He plays tennis good. She speaked to him yesterday."'],
+      3:['The following paragraph has 5 errors. Find and correct all: "She was going at the market yesterday when she meet her old friend. They was very surprised to see each other. Both of them speaks English fluent. They decided to have a dinner together. It were a wonderful evening for both."','The paragraph has 4 punctuation errors and 2 grammar errors. Correct all: "Ram asked Shyam where are you going Shyam said I am going to the library Ram said can I come with you Shyam said yes lets go"'],
+      5:['Edit the given passage (10 errors — grammar, punctuation, spelling, tense). Rewrite correctly.','Edit and rewrite the following passage correcting all errors and adding proper punctuation: "she goes at school everyday and study very hardly her teachers are very impressible with her. she have won many prizes and she is the best student of her school she hope to become a doctor when she grow up"']
+    }
+  },
+  maths: {
+    number:{
+      1:['Which is irrational? (a)√4 (b)√2 (c)0.5 (d)3/7','Find LCM of 12 and 18.','Is 0 a natural number? Give reason.','State the Fundamental Theorem of Arithmetic.','Find HCF of 20 and 28.','Is √9 rational or irrational? Justify.','True/False: Every integer is a rational number.','MCQ: Between any two rational numbers there are — (finite/infinite) rational numbers.','HCF × LCM = ? (for two numbers a and b)','Is 0.333… rational or irrational?','True/False: √2 + √3 is irrational.','MCQ: Decimal of 1/7 is — (terminating/non-terminating recurring/non-terminating non-recurring)','Find LCM(3,4,6).','True/False: 2.010010001… is rational.','Find HCF(144,180).','MCQ: p and q are co-prime if HCF(p,q) = ?','Express 36 as product of primes.','True/False: Every natural number is a whole number.','MCQ: How many primes between 1 and 20?','Find LCM(8,12,15).'],
+      2:['Express 0.3̄ as a fraction.','Find HCF and LCM of 96 and 404 using prime factorisation.','Show that 5/11 is terminating decimal.','Prove HCF(306,657) = 9.','Express √45 − 3√20 + 4√5 in simplest form.','Find LCM and HCF of 6, 72, 120. Verify LCM×HCF = product.','Express 0.47̄ as a fraction.','Represent √5 on the number line.','Find 3 rational numbers between 1/3 and 1/2.','Simplify: (8+√5)(8−√5).'],
+      3:['Prove that √5 is irrational.','Rationalise: 7/(3√5−2√2)','Find HCF(867,255) using Euclid\'s division algorithm.','Prove √2+√3 is irrational.','Show that 3√2 is irrational.','If p is a prime, prove √p is irrational.','Rationalise: (√3+1)/(√3−1) and find value if √3=1.732.','Find LCM and HCF of 15, 18, 45 by prime factorisation.'],
+      5:['Prove 3+2√5 is irrational. Find decimal value of √5 to 3 places.','An army contingent of 616 and a band of 32 are to march in the same parade. What is the maximum number of columns in which they can march? Verify with Euclid\'s algorithm.']
+    },
+    algebra:{
+      1:['Degree of 3x⁴−2x²+5 = ?','If α,β are zeroes of x²−5x+6, α·β = ?','MCQ: Zeroes of cubic polynomial = max (a)2 (b)3 (c)4','State the quadratic formula.','For 2x+3=7, x=?','True/False: p(x)=x+1 is linear polynomial.','MCQ: Sum of zeroes of ax²+bx+c = ?','If (x−2) is factor of x²−kx+4, k=?','7th term of AP: 2,5,8,11... = ?','True/False: d can be negative in AP.','MCQ: AP 3,7,11... common difference = ?','Zeroes of x²−4 = ?','Sum of first 10 natural numbers = ?','True/False: x²+1=0 has no real roots.','MCQ: Discriminant D=b²−4ac; if D=0 roots are — (equal/distinct/imaginary)','nth term of AP a,a+d,a+2d... = ?','Find x if 3x−7=2x+5.','True/False: Every linear equation in 2 variables has infinite solutions.','MCQ: Lines 2x+3y=6 and 4x+6y=12 are — (parallel/coincident/intersecting)','If AP sum = 5n²+3n, first term = ?'],
+      2:['Factorise: x²+5x+6','Solve: 2x+3y=11 and x−y=1','Find discriminant of x²−4x+4 and nature of roots.','3rd term of AP=7, 7th=15, find d.','Factorise: 9x²−6x+1','Solve: x²−5x+6=0 by factorisation.','Find sum of first 20 natural numbers.','Find k if x=2 is solution of kx²−3x+1=0.','Factorise: x³−3x²−10x+24','Find AP whose 6th term=15 and 15th term=33.','Solve: 3x/2 − 5y/3=−2, x/3+y/2=13/6','Find zeroes of p(x)=6x²−7x−3.','If sum=400 and first term=20, n terms of AP with d=2. Find n.','Factorise using identities: 4a²−12ab+9b²','Solve graphically: x+y=6 and x−y=2.'],
+      3:['Find roots of 2x²−5x+3=0 by quadratic formula.','Find AP: 3rd term=7, 7th=15. Also find 20th term.','p(x)=x³−3x²+x+1, (x−1) is factor. Find all factors.','A positive number is 5 more than another. Sum of squares is 325. Find them.','Solve: 2/x+3/y=13, 5/x−4/y=−2 (x,y≠0)','Prove: if polynomial p(x) is divided by (x−a), remainder = p(a). Verify for p(x)=x³−2x²+3x−1 at a=1.','In AP if S₇=49 and S₁₇=289, find AP and sum of first n terms.','Factorise completely: 2x⁴−9x³+5x²+3x−1'],
+      5:['Train travels 360 km. If speed 5 km/h more → 1 hour less. Find speed.','Sum of father and son ages is 45. 5 years ago, father was 6× son. Find ages.','Find all zeros of 2x⁴−3x³−3x²+6x−2, given two zeros are √2 and −√2.','A ladder 10m long reaches 8m up a wall. How far is the base from the wall? (Then: if ladder moves to 6m height, how far is the base now?)']
+    },
+    geometry:{
+      1:['Angle in semicircle = ?','Name congruence rule: equal hypotenuse, one side (right triangle).','In right triangle: a²+b²=?','Exterior angle = sum of _____ angles.','True/False: Angles in same segment are equal.','MCQ: Tangent-radius angle = (45°/60°/90°/180°)','In ΔABC: ∠A=50°, ∠B=70°, ∠C=?','True/False: All radii of a circle are equal.','MCQ: Angle at centre = _____ × angle at circumference. (half/equal/twice)','Sum of angles of quadrilateral = ?','True/False: SSA is a valid congruence rule.','MCQ: Midpoint theorem: line joining midpoints of two sides is _____ to third.','Pythagoras: 3,4,? (find hypotenuse)','True/False: Diagonals of parallelogram bisect each other.','MCQ: In similar triangles, corresponding sides are — (equal/proportional)'],
+      2:['Prove: angles opposite equal sides of triangle are equal.','Find distance: A(3,4) and B(−1,1).','∠ΔABC: A=50°, B=70°. Find C.','ΔABC~ΔPQR. AB=4,PQ=8,BC=5. Find QR.','Midpoint of A(2,3) and B(6,7) = ?','Prove: parallelogram diagonals bisect each other.','Find coordinates of point dividing A(1,2) and B(5,6) in ratio 1:2.','Prove: angle in semicircle is 90°. (Use: angle at centre = 2× angle at circumference)','Find area of triangle with vertices (0,0),(4,0),(0,3).','Verify Pythagoras: sides 5,12,13.'],
+      3:['Prove: tangent to circle is perpendicular to radius at point of contact.','In ΔABC, D and E are midpoints of AB and AC. Prove DE∥BC and DE=½BC.','Prove: if a line is drawn parallel to one side of a triangle, it divides the other two sides proportionally (BPT).','Prove: in right triangle, square of hypotenuse = sum of squares of other two sides.','Two tangents from external point are equal — prove.','ABCD is a parallelogram. M,N are midpoints of AB,CD. Prove that MN bisects diagonal BD.'],
+      5:['Construct ΔABC: BC=6cm, ∠B=60°, AB=5cm. Then construct similar triangle 3:4.','Prove: The ratio of areas of two similar triangles equals the square of their corresponding sides ratio. Use to solve: ΔABC~ΔPQR, if area ratio=16:25, and PQ=10, find AB.']
+    },
+    mensuration:{
+      1:['CSA of cylinder (r=7cm,h=10cm) = ?','Volume of sphere formula?','Perimeter of semicircle (radius r) = ?','TSA of cube (side a) = ?','Volume of cuboid formula?','CSA of cone (r,l) = ?','Area of circle = ?','TSA of cylinder = ?','Volume of hemisphere = ?','TSA of sphere = ?','Slant height l of cone if r=3,h=4 = ?','Area of sector (r=7,θ=90°) = ?','Volume of cone formula?','Perimeter of rectangle (l,b) = ?','CSA of hemisphere = ?'],
+      2:['Area of sector: r=14cm, θ=90°.','Volume of cone: r=3.5cm, h=12cm.','CSA of sphere with diameter 14cm.','TSA of cylinder: r=5cm, h=8cm.','Volume of cuboid: 10×8×6 cm.','Find slant height of cone: r=6cm, h=8cm.','Volume of sphere: r=3cm (use π=3.14).','Area of segment if r=14cm, θ=60°.','TSA of hemisphere: r=7cm.','CSA of cone: r=6cm, l=10cm.'],
+      3:['Cone r=3cm, h=4cm on hemisphere same radius: find TSA.','How many spheres r=1cm from cylinder r=6cm,h=4cm?','Water flows at 5m/s in pipe r=7cm. Find volume flowing in 1 hour.','A well of diameter 3m is dug 14m deep. Earth removed is spread on plot 22m×14m. Find height of platform.','Cone and cylinder same base and height h. Ratio of their volumes?'],
+      5:['Toy: cone on hemisphere. Total h=15.5cm, r=3.5cm. Find volume and TSA.','A tent is in shape of cylinder of diameter 12m and height 5m surmounted by a cone of height 4m. Find the canvas needed.']
+    },
+    trig:{
+      1:['sin45°×cos45°=?','tan30°=? (a)1 (b)1/√3 (c)√3','If tanθ=3/4, sinθ=?','cos0°+sin90°=?','True/False: sin60°=cos30°','MCQ: cosec30°=(a)1 (b)2 (c)√3','Value of sin0°+cos0°=?','True/False: tan90° is undefined.','MCQ: sec60°=(a)1 (b)√2 (c)2','sin²45°+cos²45°=?','True/False: sin(90°−θ)=cosθ','MCQ: tan45°=(a)0 (b)1 (c)√3','Value of 2tan30°/(1+tan²30°)=?','True/False: cosec θ=1/sinθ','cot90°=?'],
+      2:['Prove: (sinθ+cosθ)²+(sinθ−cosθ)²=2','If sin(A+B)=1 and cos(A−B)=√3/2, find A and B.','Simplify: (sin²θ−cos²θ)/(sinθ−cosθ)','Prove: tanθ+cotθ=secθ·cosecθ','If secθ=13/5, find all other ratios.','Simplify: (1−sin²θ)/cosθ','If cosA=4/5, find sinA and tanA.','Prove: (cosθ−sinθ)/(cosθ+sinθ)=(1−tanθ)/(1+tanθ)','Find θ if 2sin²θ−1=0.','Simplify: √(1−cos²θ)/sinθ'],
+      3:['Prove: tan²θ−sin²θ=tan²θ·sin²θ','Prove: (1+sinθ)/cosθ+cosθ/(1+sinθ)=2secθ','Prove: (cosecθ−cotθ)²=(1−cosθ)/(1+cosθ)','If tanθ+sinθ=m and tanθ−sinθ=n, prove m²−n²=4√mn.','Prove: sinθ/(1−cosθ)+tanθ/(1+cosθ)=tanθ·secθ+cosecθ'],
+      5:['From top of 75m tower, angles of depression of 2 boats are 45° and 30°. Find distance between boats. (√3=1.73)','A 1.5m tall boy watches the top of a building at elevation 60°. He is 20m from building. Find height of building.']
+    },
+    stats:{
+      1:['Mean of 5,10,15,20,25=?','Most frequently occurring value=?','Median of 3,1,7,5,9=?','Range = Max − ?','True/False: Mode is always unique.','MCQ: For data 2,2,2,3,4 mode=(a)2 (b)3 (c)4','Mean of first 10 natural numbers=?','True/False: Median is affected by extreme values.','MCQ: Ogive is a — (bar graph/frequency polygon/cumulative frequency curve)','Median of 4,4,4,4,4=?'],
+      2:['Median of: 3,1,7,5,9,2,8.','Mode of: 4,5,4,2,7,4,5,4,3.','Mean of 6 numbers is 10. Five are 8,12,7,11,9. Find sixth.','Find median: 15,25,35,28,20,40,36.','Find mean and mode: 6,7,9,7,8,7,6,9,7.','If mean of x,2x,3x,4x,5x = 18, find x.','Find median of first 10 even natural numbers.','Compute mean: 24,26,40,98,53,34,20,34,44,48.'],
+      3:['Mean of grouped data: 0–20(f=5), 20–40(f=8), 40–60(f=10), 60–80(f=7).','Mode of grouped: modal class 40–60, f₁=12, f₀=8, f₂=6, L=40, h=20.','Find median of: 0–20(f=4), 20–40(f=8), 40–60(f=12), 60–80(f=6), 80–100(f=3). N=33','Compute mean by step deviation: 0–10(f=3),10–20(f=5),20–30(f=9),30–40(f=7),40–50(f=6).'],
+      5:['Draw less-than Ogive for distribution and find median graphically. Verify by formula.','A survey of 100 students: marks 20–30(f=2),30–40(f=3),40–50(f=7),50–60(f=6),60–70(f=13),70–80(f=21),80–90(f=16),90–100(f=5). Find mean, median, mode.']
+    },
+    prob:{
+      1:['P(getting 6 on die)=?','P(E)+P(Ē)=?','P(Head on fair coin)=?','Card from 52: P(Ace)=?','True/False: P(impossible event)=1.','MCQ: P(getting even number on die)=(a)1/2 (b)1/3 (c)1/6','P(getting number>4 on die)=?','True/False: P(E) can be greater than 1.','P(getting face card from deck)=?','MCQ: Two coins — sample space size=(a)2 (b)4 (c)8','P(getting prime number on die)=?','True/False: Mutually exclusive events can occur together.','P(red card from deck)=?','MCQ: P(at least one head from 2 coins)=(a)1/2 (b)3/4 (c)1/4','P(king or queen from deck)=?'],
+      2:['Two coins tossed. P(at least one head).','Die rolled. P(even) and P(prime).','Bag: 4 red, 6 blue. P(not blue).','Die rolled. P(number < 5).','Two dice thrown. P(sum = 7).','Bag: 5 red, 3 white, 2 black. P(white), P(not red).','Cards: P(black king), P(face card).','Bag: 3 red, 5 black. P(red), P(not red). Verify sum=1.','Die: P(multiple of 3), P(factor of 12).','Bag: 12 balls (5 red, 4 white, 3 blue). P(blue), P(not white).'],
+      3:['Two dice thrown. P(sum>9), P(sum even).','Bag: 4 red, 5 white, 6 green. P(not green), P(red or white).','Cards: P(club), P(queen), P(king of hearts), P(face card from spades).','Bag: 8 red, 5 white, 4 green. Three balls drawn one-by-one without replacement. P(all same colour)? [use concept, not exact formula]'],
+      5:['List all outcomes: two dice thrown. Find P(sum>8), P(sum prime), P(sum divisible by 3), P(both same).','Survey of 50 students: blood groups — A(12), B(18), O(14), AB(6). One selected randomly. Find P(A), P(AB), P(not O).']
+    },
+    arithmetic:{
+      1:['SI on ₹5000 at 4% for 3 years=?','Profit%: CP=₹80, SP=₹100 — (a)20% (b)25%','Speed=Distance/___?','5 workers do job in 6 days. 1 worker: ___days.','True/False: CI > SI for same P,R,T (T>1).','MCQ: Loss%=(Loss/SP)×100 or (Loss/CP)×100?','Ratio 3:5 — if 3 parts=₹150, total=?','True/False: Average = Sum/Count.','SP=₹120, Profit=20%. CP=?','MCQ: A:B=2:3, B:C=3:4 → A:C=(a)1:2 (b)2:4 (c)1:3'],
+      2:['Difference between SI and CI: ₹1000 at 10% for 2 years.','Train 150m passes 100m platform in 25 sec. Speed in km/h.','A and B together: 12 days. A alone: 18 days. B alone: ?','Ratio of ages of father and son is 7:3. Sum of ages is 60. Find each.','A shopkeeper marks at 25% above CP, gives 10% discount. Profit%?','In what time does ₹800 double at 10% SI?','Speed of boat in still water: 15 km/h. River speed: 5 km/h. Time for 60 km upstream?','A can do job in 15 days. B in 20 days. C in 30 days. Together?'],
+      3:['Shopkeeper marks at ₹600, gives 10% discount, gains 8%. Find CP.','A can do job in 12 days. B in 15 days. Together 3 days. A leaves. B alone: how long?','Train A (100m) at 60km/h, train B (100m) at 40km/h cross each other. Time?','₹5000 at 12% CI for 2 years. Find CI and compare with SI.'],
+      5:['Shopkeeper marks item ₹2000, gives 10% discount, charges 18% GST. Find (a)SP before GST (b)GST amount (c)total paid by customer.','A and B together earn ₹1200/day. A alone for 6 days+B alone for 8 days earns ₹8400. Find individual daily wages.']
+    }
+  }
+};
+
+// Answers for static bank (representative answers)
+const ANSWERS = {
+  english_pos_1: ['dog, book, garden (Common Nouns)', 'to', 'True', 'London', 'kind', 'and (Coordinating)', 'of', 'True — dog is a living being, a common noun', 'gold (Material Noun)', 'tall (Descriptive Adjective)', 'She, him, it (Personal Pronouns)', 'an', 'True', 'Possessive', 'Ouch (Interjection of pain)', 'an', 'True', 'adverb (manner)', 'under (Preposition of place)', 'on', 'False (it is a coordinating conjunction)', 'Descriptive', 'adjective (descriptive)', 'Where', 'True', 'Collective', 'Linking verb (smell)', 'but (Coordinating conjunction)', 'True', 'very, beautifully'],
+};
+
+// ═══════════════════════════════════════
+// MASTER QUESTION GETTER
+// ═══════════════════════════════════════
+function getQuestions(subject, topicId, mark, count) {
+  // Auto-generated topics
+  const genMap = {
+    add1d:{1:'add1d'},add2d:{1:'add2d',2:'word_add'},add3d:{1:'add3d',2:'word_add'},
+    sub1d:{1:'sub1d'},sub2d:{1:'sub2d',2:'word_sub'},sub3d:{1:'sub3d',2:'word_sub'},
+    mul1d:{1:'mul1d'},mul2d:{1:'mul2d',2:'word_mul'},mul3d:{1:'mul3d',2:'word_mul'},
+    div1d:{1:'div1d'},div2d:{1:'div2d',2:'word_div'},div3d:{1:'div3d',2:'word_div'},
+    fractions:{1:'fractions',2:'fractions',3:'fractions'},
+    integers:{1:'integers',2:'integers'},
+    decimals:{1:'decimals',2:'decimals'},
+    percentages:{1:'percentages',2:'percentages',3:'percentages'},
+    tables:{1:'tables'},
+    placevalue:{1:'placevalue'},
+    lcmhcf:{1:'lcmhcf',2:'lcmhcf'},
+    roman:{1:'roman'},
+  };
+  if (genMap[topicId] && genMap[topicId][mark]) {
+    const fn = genMap[topicId][mark];
+    return (QG[fn] ? QG[fn](count) : []).map(o => ({q:o.q, a:o.a}));
+  }
+  // Static bank
+  const bank = subject === 'maths' ? STATIC_BANK.maths : STATIC_BANK.english;
+  const pool = (bank[topicId] || {})[mark] || [];
+  const shuffled = [...pool].sort(()=>Math.random()-.5);
+  return shuffled.slice(0, count).map(q => ({q, a:'See answer key / textbook solution'}));
+}
+
+// ═══════════════════════════════════════
+// FORMULAS
+// ═══════════════════════════════════════
+const FORMULAS = [
+  {cat:'Algebra',f:'(a+b)² = a² + 2ab + b²'},{cat:'Algebra',f:'(a−b)² = a² − 2ab + b²'},
+  {cat:'Algebra',f:'a²−b² = (a+b)(a−b)'},{cat:'Algebra',f:'Quadratic: x = (−b ± √(b²−4ac)) / 2a'},
+  {cat:'AP',f:'nth term: aₙ = a + (n−1)d'},{cat:'AP',f:'Sum: Sₙ = n/2 × [2a + (n−1)d]'},
+  {cat:'Trig',f:'sin²θ + cos²θ = 1'},{cat:'Trig',f:'1 + tan²θ = sec²θ'},{cat:'Trig',f:'1 + cot²θ = cosec²θ'},
+  {cat:'Mensuration',f:'Area circle = πr²'},{cat:'Mensuration',f:'Vol sphere = (4/3)πr³'},
+  {cat:'Mensuration',f:'CSA cylinder = 2πrh'},{cat:'Mensuration',f:'Vol cone = (1/3)πr²h'},
+  {cat:'SI/CI',f:'SI = (P × R × T) / 100'},{cat:'SI/CI',f:'A = P(1 + R/100)ⁿ'},
+  {cat:'Speed',f:'Speed = Distance / Time'},{cat:'Work',f:'Work = Rate × Time'},
+  {cat:'Fraction',f:'a/b + c/d = (ad+bc)/bd'},{cat:'Fraction',f:'a/b × c/d = ac/bd'},
+];
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a.id==='nav-'+id));
+  if (id==='subjects') renderSubjects('english');
+  if (id==='definitions') renderDefinitions();
+  if (id==='generator') initGenerator();
+  if (id==='calculator') initCalculator();
+  window.scrollTo(0,0);
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const dark = html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', dark?'light':'dark');
+  document.getElementById('theme-btn').textContent = dark?'🌙':'☀️';
+}
+
+// ═══════════════════════════════════════
+// SUBJECTS
+// ═══════════════════════════════════════
+function switchSubTab(subject, el) {
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderSubjects(subject);
+  document.getElementById('subject-def-panel').classList.remove('open');
+}
+
+function renderSubjects(subject) {
+  const topics = TOPICS[subject]||[];
+  document.getElementById('subject-content').innerHTML =
+    `<div class="card-grid">${topics.map(t=>`
+      <div class="topic-card" onclick="showTopicDef('${subject}','${t.id}')">
+        <div class="tc-header">
+          <div class="tc-icon" style="background:${t.bg};color:${t.color}">${t.icon}</div>
+          <div><div class="tc-name">${t.name}</div><div class="tc-count">${(t.subtopics||[]).length} subtopics</div></div>
+        </div>
+        <div class="tc-body"><div class="tc-tags">${(t.subtopics||[]).slice(0,3).map(s=>`<span class="tag">${typeof s==='string'?s.split('(')[0].trim():s.name}</span>`).join('')}${(t.subtopics||[]).length>3?`<span class="tag">+${t.subtopics.length-3}</span>`:''}</div></div>
+      </div>`).join('')}</div>`;
+}
+
+function showTopicDef(subject, topicId) {
+  const topic = (TOPICS[subject]||[]).find(t=>t.id===topicId);
+  if (!topic) return;
+  const panel = document.getElementById('subject-def-panel');
+  const marks = topic.marks||{};
+  const mhtml = Object.entries(marks).map(([m,desc])=>{
+    const cls={1:'m1',2:'m2',3:'m3',5:'m5'}[m]||'m1';
+    return `<div class="mark-type ${cls}"><div class="mark-type-label">${m} Mark${m>1?'s':''}</div><div class="mark-type-desc">${desc}</div></div>`;
+  }).join('');
+
+  // Subtopic definitions
+  const subtopicHTML = (topic.subtopics||[]).map(s => {
+    if (typeof s === 'string') return `<div class="subtopic-item">${s}</div>`;
+    return `<div class="subtopic-def-item">
+      <div class="std-name">${s.name}</div>
+      <div class="std-def">${s.def}</div>
+      ${s.ex?`<div class="std-ex">${s.ex}</div>`:''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('subject-def-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div style="font-size:30px">${topic.icon}</div>
+      <div><div class="def-title">${topic.name}</div><div style="font-size:12.5px;color:var(--text3)">${subject==='english'?'📘 English Grammar':subject==='maths'?'📐 Mathematics':'➕ Basic Arithmetic'}</div></div>
+    </div>
+    <div class="def-text">${topic.definition||''}</div>
+    <div style="font-weight:600;font-size:13px;color:var(--text2);margin-bottom:8px">Subtopics & Definitions</div>
+    <div class="subtopic-def-section">${subtopicHTML}</div>
+    ${topic.example?`<div style="font-weight:600;font-size:13px;color:var(--text2);margin:12px 0 7px">Examples</div><div style="display:flex;flex-direction:column;gap:5px">${topic.example.map(e=>`<div class="def-example">${e}</div>`).join('')}</div>`:''}
+    ${Object.keys(marks).length?`<div style="font-weight:600;font-size:13px;color:var(--text2);margin:12px 0 7px">Question types by marks</div><div class="mark-types">${mhtml}</div>`:''}`;
+  panel.classList.add('open');
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ═══════════════════════════════════════
+// DEFINITIONS
+// ═══════════════════════════════════════
+let defSubFilter = 'all';
+function renderDefinitions() {
+  const q = (document.getElementById('def-search')||{}).value?.toLowerCase()||'';
+  let all = [
+    ...TOPICS.english.map(t=>({...t,subject:'english'})),
+    ...TOPICS.maths.map(t=>({...t,subject:'maths'})),
+    ...TOPICS.basic.map(t=>({...t,subject:'basic'})),
+  ];
+  if (defSubFilter!=='all') all=all.filter(t=>t.subject===defSubFilter);
+  if (q) all=all.filter(t=>t.name.toLowerCase().includes(q)||t.definition.toLowerCase().includes(q)||(t.subtopics||[]).some(s=>(typeof s==='string'?s:s.name+' '+s.def).toLowerCase().includes(q)));
+  document.getElementById('def-grid').innerHTML = all.map(t=>`
+    <div class="def-card fade-up">
+      <div class="def-card-header">
+        <div style="font-size:24px">${t.icon}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:14.5px;margin-bottom:3px">${t.name}</div>
+          <span class="subject-pill ${t.subject==='english'?'pill-eng':t.subject==='maths'?'pill-math':'pill-eng'}">${t.subject==='english'?'English':t.subject==='maths'?'Maths':'Basic Arithmetic'}</span>
+        </div>
+      </div>
+      <div class="def-card-body">
+        <div class="def-card-def">${t.definition||''}</div>
+        ${(t.subtopics||[]).slice(0,2).map(s=>typeof s==='string'?`<div class="def-example">${s}</div>`:`<div style="margin-bottom:8px"><div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:3px">${s.name}</div><div style="font-size:12.5px;color:var(--text2);line-height:1.6">${s.def}</div>${s.ex?`<div class="def-example" style="margin-top:4px">${s.ex}</div>`:''}</div>`).join('')}
+        ${(t.example||[]).slice(0,2).map(e=>`<div class="def-example">${e}</div>`).join('')}
+      </div>
+    </div>`).join('')||`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)">No topics match your search.</div>`;
+}
+function filterDefs(){renderDefinitions();}
+function filterDefSubject(sub,el){defSubFilter=sub;document.querySelectorAll('.def-search-row .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderDefinitions();}
+
+// ═══════════════════════════════════════
+// WORKSHEET GENERATOR
+// ═══════════════════════════════════════
+let genDone=false;
+function initGenerator(){
+  if(genDone)return;
+  updateGenTopics();updateGenSummary();genDone=true;
+}
+function updateGenTopics(){
+  const sub=document.getElementById('g-subject').value;
+  const allTopics={english:TOPICS.english,maths:TOPICS.maths,basic:TOPICS.basic}[sub]||[];
+  document.getElementById('g-topic').innerHTML=allTopics.map(t=>`<option value="${t.id}">${t.icon} ${t.name}</option>`).join('');
+}
+function syncSlider(sid,vid){document.getElementById(vid).textContent=document.getElementById(sid).value;}
+function updateGenSummary(){
+  const q1=+document.getElementById('sl1').value,q2=+document.getElementById('sl2').value,
+        q3=+document.getElementById('sl3').value,q5=+document.getElementById('sl5').value;
+  document.getElementById('gs-q').textContent=q1+q2+q3+q5;
+  document.getElementById('gs-m').textContent=q1+q2*2+q3*3+q5*5;
+}
+
+let lastQs=[];let ansVisible=false;
+function generateWorksheet(){
+  const sub=document.getElementById('g-subject').value;
+  const topicId=document.getElementById('g-topic').value;
+  const cls=document.getElementById('g-class').value;
+  const diff=document.getElementById('g-diff').value;
+  const q1=+document.getElementById('sl1').value,q2=+document.getElementById('sl2').value,
+        q3=+document.getElementById('sl3').value,q5=+document.getElementById('sl5').value;
+  const allTopics={english:TOPICS.english,maths:TOPICS.maths,basic:TOPICS.basic}[sub]||[];
+  const topic=allTopics.find(t=>t.id===topicId)||{name:topicId};
+  const subName={english:'English Grammar',maths:'Mathematics',basic:'Basic Arithmetic'}[sub];
+  document.getElementById('ws-title').textContent=`PRAYAAN — ${subName} Worksheet`;
+  const date=new Date().toLocaleDateString('en-IN');
+  document.getElementById('ws-meta').textContent=`${cls} | Topic: ${topic.name} | Difficulty: ${diff.charAt(0).toUpperCase()+diff.slice(1)} | Date: ${date}  |  Name: _______________________`;
+
+  const s1=getQuestions(sub,topicId,1,q1);
+  const s2=getQuestions(sub,topicId,2,q2);
+  const s3=getQuestions(sub,topicId,3,q3);
+  const s5=getQuestions(sub,topicId,5,q5);
+
+  const mkClass=(m)=>m===1?'ws-m1':m===2?'ws-m2':m===3?'ws-m3':'ws-m5';
+  const renderSec=(qs,m,title,offset)=>{
+    if(!qs.length)return'';
+    return`<div class="ws-section"><div class="ws-section-title">${title}</div>${qs.map((o,i)=>`<div class="ws-question"><span class="ws-qnum">Q${offset+i+1}.</span><span class="ws-qtext">${o.q}</span><span class="ws-marks ${mkClass(m)}">[${m}M]</span></div>`).join('')}</div>`;
+  };
+  document.getElementById('ws-body').innerHTML=
+    renderSec(s1,1,'Section A — Very Short Answer (1 Mark each)',0)||
+    renderSec(s2,2,'Section B — Short Answer (2 Marks each)',q1)+
+    renderSec(s3,3,'Section C — Detailed Answer (3 Marks each)',q1+q2)+
+    renderSec(s5,5,'Section D — Long Answer (5 Marks each)',q1+q2+q3)||
+    '<div style="text-align:center;color:var(--text3);padding:40px 0">Set questions using sliders and click Generate.</div>';
+
+  lastQs=[...s1.map((o,i)=>({n:i+1,q:o.q,a:o.a,m:1})),
+           ...s2.map((o,i)=>({n:q1+i+1,q:o.q,a:o.a,m:2})),
+           ...s3.map((o,i)=>({n:q1+q2+i+1,q:o.q,a:o.a,m:3})),
+           ...s5.map((o,i)=>({n:q1+q2+q3+i+1,q:o.q,a:o.a,m:5}))];
+  document.getElementById('ws-ans-panel').classList.remove('show');
+  ansVisible=false;
+  renderAnswerKey();
+}
+function renderAnswerKey(){
+  document.getElementById('ws-ans-body').innerHTML=lastQs.map(a=>`
+    <div class="ws-ans-row">
+      <span class="ws-ans-num">Q${a.n}.</span>
+      <span class="ws-ans-text">[${a.m}M] ${a.a}</span>
+    </div>`).join('')||'<div style="color:var(--text3);font-size:13px">Generate worksheet first.</div>';
+}
+function toggleAnswers(){ansVisible=!ansVisible;document.getElementById('ws-ans-panel').classList.toggle('show',ansVisible);}
+function printWorksheet(){
+  const prev=document.title;
+  document.title='PRAYAAN Worksheet';
+  window.print();
+  setTimeout(()=>{document.title=prev;},1000);
+}
+
+// ═══════════════════════════════════════
+// CALCULATOR
+// ═══════════════════════════════════════
+let calcExpr='';let calcHist=[];let calcDone=false;
+function initCalculator(){if(calcDone)return;renderFormulas();calcDone=true;}
+function renderFormulas(){
+  document.getElementById('formula-list').innerHTML=FORMULAS.map(f=>`
+    <div onclick="setAlg('${f.f.split(':').pop().trim()}')" style="cursor:pointer;background:var(--bg2);border-radius:6px;padding:7px 11px;font-family:'DM Mono',monospace;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .1s" onmouseover="this.style.background='var(--accent-light)'" onmouseout="this.style.background='var(--bg2)'">
+      <span style="color:var(--text2)">${f.f}</span>
+      <span style="font-size:10.5px;color:var(--accent);font-family:'DM Sans',sans-serif;flex-shrink:0">${f.cat}</span>
+    </div>`).join('');
+}
+function calcInput(v){calcExpr+=v;updateCalcDisp();}
+function calcBackspace(){calcExpr=calcExpr.slice(0,-1);updateCalcDisp();}
+function calcClear(){calcExpr='';document.getElementById('c-result').textContent='0';document.getElementById('c-history').textContent='';updateCalcDisp();}
+function updateCalcDisp(){document.getElementById('c-expr').textContent=calcExpr;}
+function calcEval(){
+  if(!calcExpr)return;
+  try{
+    const e=calcExpr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');
+    const r=math.evaluate(e);
+    const fmt=typeof r==='number'?(Number.isInteger(r)?r:parseFloat(r.toFixed(8))):r.toString();
+    document.getElementById('c-history').textContent=calcExpr+' =';
+    document.getElementById('c-result').textContent=fmt;
+    calcHist.unshift({expr:calcExpr,result:fmt});
+    if(calcHist.length>20)calcHist.pop();
+    renderCalcHist();
+    calcExpr=String(fmt);updateCalcDisp();
+  }catch(e){document.getElementById('c-result').textContent='Error';}
+}
+function renderCalcHist(){
+  const el=document.getElementById('calc-hist-log');
+  el.innerHTML=calcHist.length?calcHist.map(h=>`<div class="calc-hist-item" onclick="loadHist('${h.expr}')"><span class="calc-hist-expr">${h.expr}</span><span class="calc-hist-res">= ${h.result}</span></div>`).join(''):'<div style="font-size:12.5px;color:var(--text3);text-align:center;padding:10px">No history yet.</div>';
+}
+function loadHist(e){calcExpr=e;updateCalcDisp();}
+function clearCalcHistory(){calcHist=[];renderCalcHist();}
+function setAlg(v){document.getElementById('alg-input').value=v;document.getElementById('calculator').classList.contains('active')||showSection('calculator');}
+function solveAlgebra(){
+  const inp=document.getElementById('alg-input').value.trim();
+  const out=document.getElementById('alg-result');
+  if(!inp){out.textContent='Please enter an expression.';return;}
+  try{
+    if(inp.includes('=')){
+      const [l,r]=inp.split('=').map(s=>s.trim());
+      // Try numeric solve for simple linear
+      try{
+        const f=(x)=>{try{return math.evaluate(l,{x})-math.evaluate(r,{x});}catch{return NaN;}};
+        let sol=null;
+        for(let x=-500;x<=500;x+=0.001){if(Math.abs(f(x))<0.0001){sol=Math.round(x*1000)/1000;break;}}
+        out.textContent=sol!==null?`x = ${sol}\n\nVerification: LHS = ${math.evaluate(l,{x:sol})} | RHS = ${math.evaluate(r,{x:sol})}`:`Equation: ${inp}\nCould not find solution in range [−500, 500]. Try simplifying.`;
+      }catch(e){out.textContent=`Equation: ${inp}\nCheck format: use * for multiplication, ^ for power.`;}
+    } else {
+      const simp=math.simplify(inp).toString();
+      out.textContent=`Simplified: ${simp}`;
+      try{const eval1=math.evaluate(inp,{x:1,a:1,b:1,n:1});out.textContent+=`\n\nAt x=1: ${eval1}`;}catch{}
+    }
+  }catch(e){
+    try{const r=math.evaluate(inp);out.textContent=`= ${r}`;}
+    catch{out.textContent=`Could not evaluate: "${inp}"\nTips:\n• Use * for multiply: 2*x not 2x\n• Use ^ for power: x^2 not x²\n• Fractions: 3/4 + 5/6\n• Trig: sin(pi/6)`;}
+  }
+}
+document.addEventListener('keydown',(e)=>{
+  if(!document.getElementById('calculator').classList.contains('active'))return;
+  if(e.target.tagName==='INPUT')return;
+  if('0123456789.+-*/()'.includes(e.key))calcInput(e.key);
+  if(e.key==='Enter')calcEval();
+  if(e.key==='Backspace')calcBackspace();
+  if(e.key==='Escape')calcClear();
+});
+
+// Init
+renderSubjects('english');
+</script>
+</body>
+</html>
